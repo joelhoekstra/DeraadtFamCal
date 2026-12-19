@@ -1,4 +1,4 @@
-const CACHE='family-calendar-shell-v2';
+const CACHE='family-calendar-shell-v3';
 const FILES=['./','./index.html','./demo.html','./config.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting()));

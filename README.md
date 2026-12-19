@@ -4,7 +4,7 @@ A plain HTML/CSS/JavaScript family calendar designed to run on the Hearth displa
 
 ## Try the interface first (no setup)
 
-After Pages is enabled, open https://joelhoekstra.github.io/family-calendar-poc/demo.html (or choose **Try the demo** on the connection screen). You can also open `apps-script/Index.html` locally. You'll see example events, and can add and complete chores or edit the example profile and upload an image. Demo changes are saved in that browser's local storage, not to Google. A browser that blocks storage for local files may not remember them.
+After Pages is enabled, open https://joelhoekstra.github.io/family-calendar-poc/demo.html (or choose **Try the demo** on the connection screen). You can also open `apps-script/Index.html` locally. You'll see example events, and can add and complete chores add family members and profile photos, assign chores, and create sticky notes. The demo weather is clearly labelled as sample data. Demo changes are saved in that browser's local storage, not to Google. A browser that blocks storage for local files may not remember them.
 
 The same Index.html is used for the live app. On Apps Script it uses the native `google.script.run` bridge instead of the demo data.
 
@@ -18,9 +18,9 @@ Use a Google account you control, ideally a test account for this proof of conce
 4. Click **+** by Files → **HTML**, name it **Index**, and paste the contents of `apps-script/Index.html`.
 5. In Project Settings, enable **Show "appsscript.json" manifest file in editor**. Return to the editor and replace its manifest with `apps-script/appsscript.json`.
 6. In Code.gs, paste the test calendar ID into `CONFIG.CALENDAR_ID`. Leaving it blank uses the account's primary calendar. Set `WRAPPER_ORIGIN` to the exact GitHub Pages origin (default https://joelhoekstra.github.io; no repository path or trailing slash). Save.
-7. Select the function **setupFamilyCalendar_** (including the underscore) and click Run. Approve the Google permissions. It creates a private spreadsheet and photo folder, and prints their links plus a random access key in the Execution log. Copy the key somewhere private. Do not put it into GitHub, a URL, or this chat. If you lose it, run **rotateAccessKey_** in the editor instead.
+7. In the editor only, temporarily add `function adminSetup() { setupFamilyCalendar_(); }`, select **adminSetup**, and click Run. Remove the temporary function before deployment. Approve the Google permissions. It creates a private spreadsheet and photo folder, and prints their links plus a random access key in the Execution log. Copy the key somewhere private. Do not put it into GitHub, a URL, or this chat. If you lose it, temporarily wrap `rotateAccessKey_()` in an editor-run function and remove that wrapper before deployment.
 
-The manifest requests Calendar read-only and standard Sheets/Drive permissions; the code only operates on the configured calendar and its own created files. Run setup only once.
+The manifest requests Calendar read-only and standard Sheets/Drive permissions plus external requests for public Canadian weather; the code only operates on the configured calendar and its own created files. Run setup only once.
 
 ## 2. Deploy the web app
 
@@ -40,7 +40,9 @@ Why Anyone? It permits an embedded app to load without requiring every household
 3. Once Apps Script is deployed, paste the /exec URL into the connection screen. The browser remembers it. Alternatively edit `docs/config.js` once with the /exec URL so all devices connect automatically. The URL is not a secret, but never put the access key in the repo.
 4. Enter the generated private access key on the display. The app checks that its containing site is the configured origin; opening the /exec URL directly is deliberately not the normal way in.
 
-For a subsequent Apps Script code update, use Deploy → Manage deployments → Edit → New version, which keeps the same /exec URL.
+For a subsequent Apps Script code update, replace the three script files, preserving any custom `CONFIG.CALENDAR_ID` and `WRAPPER_ORIGIN`. **Do not run setup or rotate the key.** Use Deploy → Manage deployments → Edit → New version, which keeps the same /exec URL. Authorize the added external request scope if prompted. On the first authorized load, the app adds Members/Notes sheets and the Member ID column in Chores; existing data stays in place. Make a spreadsheet backup before updating.
+
+Weather uses Environment and Climate Change Canada's public GeoMet city weather collection (no API key), with a 30-minute server cache. Chatham-Kent is the initial configured location; change `WEATHER_CITY`, `WEATHER_LAT` and `WEATHER_LON` in Code.gs for a different city. Weather loads independently of the dashboard; the latest successfully fetched conditions are available as a labelled fallback if the source fails. This weather endpoint is experimental; its availability and response format are not guaranteed.
 
 ## 4. Test before replacing Aurora Deck
 
@@ -51,6 +53,8 @@ Perform each test on your MacBook, then on the Hearth in Firefox.
 - [ ] Correct key shows the test event on the correct date.
 - [ ] Add a chore and complete it. Inspect the new spreadsheet: change is saved.
 - [ ] Edit the profile and upload a non-sensitive JPEG/PNG. View the private Drive folder: resized JPEG is stored. Refresh; photo is still there.
+- [ ] Add a person with a photo, assign a chore, tap their profile to filter chores, and create/edit/remove a sticky note. Check the new sheets and reload.
+- [ ] Verify local Celsius weather, or a clearly labelled unavailable state if the service fails.
 - [ ] Open the same URL in a second browser, enter the key, and verify that the changes are synchronized.
 - [ ] Add site to home screen in Firefox; verify full-screen/standalone launch and touch.
 - [ ] Turn off Wi-Fi briefly. An already-loaded app should retain the last view and display an offline notice. When back online, confirm sync. On a cold offline launch the static wrapper can load but Google data is unavailable.
@@ -60,7 +64,7 @@ Leave the existing Family Calendar APK pointing at Aurora Deck until these check
 
 ## What is deliberately not implemented
 
-One household profile only, basic seven-day read-only calendar, and basic persistent chores (add/complete, no rewards). Profile pictures are uploaded to Drive; direct Google Photos album syncing, meal planning, grocery lists, recurrence, multiple people/calendars, and photo screensaver are future work. There is not yet background sync, robust offline editing, per-person permissions, or automatic backup; the spreadsheet and photo folder can be exported normally. Old uploads are retained so accidental profile replacement doesn't destroy the previous photo.
+Multiple family profiles and individual photos, a shared seven-day read-only calendar, assigned/unassigned chores (add/complete, no rewards), sticky notes and local weather are implemented. Profile pictures are uploaded to private Drive; direct Google Photos album syncing, meal planning, grocery lists, recurrence, multiple calendars, and photo screensaver are future work. There is not yet background sync, robust offline editing, per-person permissions, or automatic backup; the spreadsheet and photo folder can be exported normally. Old uploads are retained so accidental profile replacement doesn't destroy the previous photo.
 
 The PWA service worker caches only the GitHub-hosted static shell, never private calendar responses. Apps Script's ALLOWALL framing requires clickjacking protections; the embedded page challenges its top-level origin before allowing key entry, but that is not a substitute for server-side authorization. The random household key is a simple prototype access mechanism, not enterprise authentication. A shared browser can retain that key in storage; Disconnect clears it, and rotateAccessKey_ revokes old keys. The repository contains only source code and tests, and Pages publishes only docs/. Never expose keys, calendar IDs, or private photos in its public files.
 
@@ -73,7 +77,7 @@ The PWA service worker caches only the GitHub-hosted static shell, never private
 - tests/core.cjs — local Node tests (no deps)
 - tests/smoke.cjs — browser smoke-test script (requires Node Playwright and installed Chromium, set CHROMIUM_PATH if needed)
 
-Core checks passed for JS syntax, demo data persistence, duplicate chore ID handling, wrong-key rejection and sheet formula protection. Browser testing could not run in the build environment because the Chromium executable was missing. Live Google APIs, iframe behavior, photo picker and Hearth reboot are not yet verified. To run tests locally: `node tests/core.cjs`; optional `node tests/smoke.cjs` after installing Playwright and Chromium.
+Core tests cover JS syntax, demo data persistence, duplicate chore ID handling, member assignment, sticky notes, example weather parsing, wrong-key rejection and sheet formula protection. Live Apps Script migration, weather API response, and Hearth rendering of this update still require verification. To run tests locally: `node tests/core.cjs`; optional `node tests/smoke.cjs` after installing Playwright and Chromium.
 
 References:
 - https://developers.google.com/apps-script/guides/web

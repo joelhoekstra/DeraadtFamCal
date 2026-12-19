@@ -10,7 +10,11 @@ const CONFIG = Object.freeze({
   WRAPPER_ORIGIN: 'https://joelhoekstra.github.io',
   TIME_ZONE: 'America/Toronto',
   PROFILE_NAME: 'Family',
-  MAX_PHOTO_BYTES: 600000
+  MAX_PHOTO_BYTES: 600000,
+  // Public city-centre coordinates, not a household address. Change these for another city.
+  WEATHER_CITY: 'Chatham-Kent, ON',
+  WEATHER_LAT: 42.421,
+  WEATHER_LON: -82.147
 });
 
 function setupFamilyCalendar_() {
@@ -93,7 +97,7 @@ function getPublicConfig() {
 
 function sheets_(props) {
   const ss = SpreadsheetApp.openById(props.getProperty('SHEET_ID'));
-  return {chores: ss.getSheetByName('Chores'), profile: ss.getSheetByName('Profile')};
+  return {ss, chores: ss.getSheetByName('Chores'), profile: ss.getSheetByName('Profile')};
 }
 
 function safeCell_(s) {
@@ -106,10 +110,56 @@ function text_(value, max) {
   return clean;
 }
 
-function rows_(sheet) {
+function rows_(sheet, width = 5) {
   const last = sheet.getLastRow();
-  return last < 2 ? [] : sheet.getRange(2, 1, last - 1, 4).getValues();
+  return last < 2 ? [] : sheet.getRange(2, 1, last - 1, width).getValues();
 }
+
+// Adds missing tables and the assignment column without changing existing rows.
+function ensureTables_(s) {
+  if (s.ss.getSheetByName('Members') && s.ss.getSheetByName('Notes') &&
+      s.chores.getRange('E1').getValue() === 'Member ID') return s;
+  return locked_(() => {
+    if (s.chores.getRange('E1').getValue() === '') {
+      s.chores.getRange('E1').setValue('Member ID');
+      s.chores.getRange('E:E').setNumberFormat('@');
+    }
+    if (s.chores.getRange('E1').getValue() !== 'Member ID') throw new Error('Unexpected Chores column E; please check the spreadsheet.');
+    function ensure(name, header) {
+      let sh = s.ss.getSheetByName(name);
+      if (!sh) { sh = s.ss.insertSheet(name); sh.appendRow(header); sh.setFrozenRows(1); sh.getRange(name === 'Notes' ? 'A:B' : 'A:C').setNumberFormat('@'); }
+      return sh;
+    }
+    ensure('Members', ['ID','Name','Photo file ID','Archived']);
+    ensure('Notes', ['ID','Text','Updated at','Archived']);
+    return s;
+  });
+}
+function members_(s) { return s.ss.getSheetByName('Members'); }
+function notes_(s) { return s.ss.getSheetByName('Notes'); }
+function validId_(id) { return typeof id === 'string' && /^[a-f0-9-]{32,36}$/i.test(id); }
+function checkMember_(s, id) {
+  if (id === '') return;
+  if (!validId_(id) || !rows_(members_(s),4).some(r => String(r[0]) === id && r[3] !== true)) throw new Error('Profile not found.');
+}
+function photoData_(photoId) {
+  const bytes = DriveApp.getFileById(photoId).getBlob().getBytes();
+  if (bytes.length > CONFIG.MAX_PHOTO_BYTES) throw new Error('Photo too large');
+  return 'data:image/jpeg;base64,' + Utilities.base64Encode(bytes);
+}
+function photoBytes_(jpegBase64) {
+  if (typeof jpegBase64 !== 'string' || jpegBase64.length > 810000 ||
+      !/^[A-Za-z0-9+/]+={0,2}$/.test(jpegBase64)) throw new Error('Invalid photo.');
+  const bytes = Utilities.base64Decode(jpegBase64);
+  if (bytes.length < 4 || bytes.length > CONFIG.MAX_PHOTO_BYTES ||
+      (bytes[0] & 255) !== 255 || (bytes[1] & 255) !== 216) throw new Error('JPEG required.');
+  return bytes;
+}
+function storePhoto_(p, bytes) {
+  const folder = DriveApp.getFolderById(p.getProperty('PHOTO_FOLDER_ID'));
+  return folder.createFile(Utilities.newBlob(bytes,'image/jpeg','profile-'+Utilities.getUuid()+'.jpg')).getId();
+}
+
 
 function locked_(work) {
   const lock = LockService.getScriptLock();
@@ -121,14 +171,14 @@ function locked_(work) {
   } finally { lock.releaseLock(); }
 }
 
-function getDashboard(key, includePhoto) {
+function getDashboard(key, includePhoto, knownPhotoIds) {
   const p = authorized_(key);
-  const s = sheets_(p);
+  const s = ensureTables_(sheets_(p));
   const profileRow = s.profile.getRange(2,1,1,2).getValues()[0];
   const name = String(profileRow[0] || 'Family');
   const photoId = String(profileRow[1] || '');
   const chores = rows_(s.chores).map(r => ({
-    id: String(r[0]), title: String(r[1]), done: r[2] === true
+    id: String(r[0]), title: String(r[1]), done: r[2] === true, memberId: String(r[4] || '')
   }));
   let photo = null, photoError = '';
   if (includePhoto === true && photoId) {
@@ -139,6 +189,16 @@ function getDashboard(key, includePhoto) {
       photo = 'data:image/jpeg;base64,' + Utilities.base64Encode(bytes);
     } catch (_) { photoError = 'Profile photo could not be loaded.'; }
   }
+  const known = Array.isArray(knownPhotoIds) ? knownPhotoIds.slice(0,24) : [];
+  const members = rows_(members_(s),4).filter(r => r[0] && r[3] !== true).map(r => {
+    const item = {id:String(r[0]), name:String(r[1]), photoId:String(r[2]||''), photo:null};
+    if (item.photoId && !known.includes(item.photoId)) {
+      try { item.photo = photoData_(item.photoId); }
+      catch (_) { item.photoError = true; }
+    }
+    return item;
+  });
+  const notes = rows_(notes_(s),4).filter(r=>r[0] && r[3] !== true).map(r=>({id:String(r[0]),text:String(r[1]||'')}));
   let events = [], calendarName = '', calendarError = '';
   const now = new Date();
   try {
@@ -164,21 +224,23 @@ function getDashboard(key, includePhoto) {
     }).sort((a,b) => a.start.localeCompare(b.start));
   } catch (_) { calendarError = 'Calendar could not be read. Check its ID and permissions.'; }
   return {
-    name, photoId, photo, photoError, chores, events, calendarName, calendarError,
+    name, photoId, photo, photoError, chores, members, notes, events, calendarName, calendarError,
     now: now.toISOString(), timeZone: CONFIG.TIME_ZONE
   };
 }
 
-function addChore(key, requestId, title) {
+function addChore(key, requestId, title, memberId = '') {
   const p = authorized_(key);
   if (typeof requestId !== 'string' || !/^[a-f0-9-]{32,36}$/i.test(requestId)) throw new Error('Invalid request ID.');
   const clean = text_(title, 120);
+  const s = ensureTables_(sheets_(p));
   return locked_(() => {
-    const sheet = sheets_(p).chores;
+    checkMember_(s, memberId);
+    const sheet = s.chores;
     const rows = rows_(sheet);
     if (rows.some(r => String(r[0]) === requestId)) return {ok:true};
     if (rows.length >= 500) throw new Error('Prototype limit of 500 chores reached.');
-    sheet.appendRow([requestId, safeCell_(clean), false, new Date()]);
+    sheet.appendRow([requestId, safeCell_(clean), false, new Date(), memberId]);
     return {ok:true};
   });
 }
@@ -218,4 +280,112 @@ function uploadProfilePhoto(key, jpegBase64) {
     sheets_(p).profile.getRange(2,2).setValue(f.getId());
     return {ok:true};
   });
+}
+
+// Every callable function authorizes the household key before touching data.
+function saveMember(key, memberId, name, jpegBase64) {
+  const p = authorized_(key);
+  if (!validId_(memberId)) throw new Error('Invalid profile ID.');
+  const clean = text_(name,40);
+  const bytes = jpegBase64 ? photoBytes_(jpegBase64) : null;
+  const s = ensureTables_(sheets_(p));
+  return locked_(() => {
+    const sh = members_(s), rows = rows_(sh,4);
+    const i = rows.findIndex(r=>String(r[0])===memberId);
+    if(i>=0 && rows[i][3]===true) throw new Error('This profile was removed.');
+    if(i<0 && rows.filter(r=>r[3]!==true).length>=12) throw new Error('Up to 12 people are supported.');
+    let photoId = i>=0 ? String(rows[i][2]||'') : '';
+    if(bytes) photoId=storePhoto_(p,bytes);
+    const line=[memberId,safeCell_(clean),photoId,false];
+    if(i<0) sh.appendRow(line); else sh.getRange(i+2,1,1,4).setValues([line]);
+    return {ok:true};
+  });
+}
+function archiveMember(key, memberId) {
+  const p=authorized_(key);
+  if(!validId_(memberId)) throw new Error('Invalid profile ID.');
+  const s=ensureTables_(sheets_(p));
+  return locked_(()=>{
+    const sh=members_(s), i=rows_(sh,4).findIndex(r=>String(r[0])===memberId);
+    if(i<0) throw new Error('Profile not found.');
+    sh.getRange(i+2,4).setValue(true); // No photo or chore is deleted.
+    return {ok:true};
+  });
+}
+function assignChore(key, choreId, memberId) {
+  const p=authorized_(key), s=ensureTables_(sheets_(p));
+  if(!validId_(choreId)) throw new Error('Invalid chore.');
+  return locked_(()=>{
+    checkMember_(s,memberId);
+    const sh=s.chores, i=rows_(sh).findIndex(r=>String(r[0])===choreId);
+    if(i<0) throw new Error('Chore not found.');
+    sh.getRange(i+2,5).setValue(memberId);
+    return {ok:true};
+  });
+}
+function saveNote(key,noteId,body) {
+  const p=authorized_(key);
+  if(!validId_(noteId)) throw new Error('Invalid note ID.');
+  const clean = typeof body==='string' ? body.trim() : '';
+  if(!clean || clean.length>500 || /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(clean)) throw new Error('Enter a note of 1–500 characters.');
+  const s=ensureTables_(sheets_(p));
+  return locked_(()=>{
+    const sh=notes_(s), rows=rows_(sh,4), i=rows.findIndex(r=>String(r[0])===noteId);
+    if(i>=0 && rows[i][3]===true) throw new Error('This note was removed.');
+    if(i<0 && rows.filter(r=>r[3]!==true).length>=24) throw new Error('There are 24 active notes. Archive one first.');
+    const line=[noteId,safeCell_(clean),new Date(),false];
+    if(i<0) sh.appendRow(line); else sh.getRange(i+2,1,1,4).setValues([line]);
+    return {ok:true};
+  });
+}
+function archiveNote(key,noteId) {
+  const p=authorized_(key);
+  if(!validId_(noteId)) throw new Error('Invalid note ID.');
+  const s=ensureTables_(sheets_(p));
+  return locked_(()=>{
+    const sh=notes_(s), i=rows_(sh,4).findIndex(r=>String(r[0])===noteId);
+    if(i<0) throw new Error('Note not found.');
+    sh.getRange(i+2,4).setValue(true);
+    return {ok:true};
+  });
+}
+
+// Public weather data only; this call is independent of the family dashboard.
+// Results cached for 30 minutes. No family data or house address is sent.
+function getWeather(key) {
+  const p=authorized_(key);
+  const lat=CONFIG.WEATHER_LAT, lon=CONFIG.WEATHER_LON;
+  const cacheName='WEATHER_'+lat+'_'+lon;
+  const cache=CacheService.getScriptCache(), cached=cache.get(cacheName);
+  if(cached) return JSON.parse(cached);
+  const base={city:CONFIG.WEATHER_CITY,temp:null,condition:'Weather unavailable',observedAt:'',stale:true};
+  try {
+    const bbox=[lon-.35,lat-.35,lon+.35,lat+.35].join(',');
+    const url='https://api.weather.gc.ca/collections/citypageweather-realtime/items?f=json&limit=50&bbox='+encodeURIComponent(bbox);
+    const res=UrlFetchApp.fetch(url,{muteHttpExceptions:true});
+    if(res.getResponseCode()!==200) throw new Error('Weather service unavailable');
+    const weather=parseWeather_(JSON.parse(res.getContentText()),lat,lon,CONFIG.WEATHER_CITY);
+    cache.put(cacheName,JSON.stringify(weather),1800);
+    p.setProperty('LAST_WEATHER',JSON.stringify({lat,lon,weather}));
+    return weather;
+  } catch (_) {
+    let previous=null; try { previous=JSON.parse(p.getProperty('LAST_WEATHER')||'null'); } catch (_) {}
+    const fallback=previous && previous.lat===lat && previous.lon===lon ? Object.assign({},previous.weather,{stale:true}) : base;
+    cache.put(cacheName,JSON.stringify(fallback),300);
+    return fallback;
+  }
+}
+function parseWeather_(json,lat,lon,city) {
+  const features=Array.isArray(json.features)?json.features:[];
+  const en=v=>v && typeof v==='object' ? v.en : v;
+  const dist=f=>{const c=f.geometry.coordinates;return ((c[0]-lon)*Math.cos(lat*Math.PI/180))**2+(c[1]-lat)**2;};
+  const candidates=features.filter(f=>f.geometry && Array.isArray(f.geometry.coordinates) && f.geometry.coordinates.length>=2 && f.properties && f.properties.currentConditions)
+    .sort((a,b)=>dist(a)-dist(b));
+  for(const f of candidates) {
+    const cur=f.properties.currentConditions, raw=en(cur.temperature && cur.temperature.value);
+    if(raw==null || raw==='' || !Number.isFinite(Number(raw))) continue;
+    const name=en(f.properties.name) || en(f.properties.location && f.properties.location.name) || city;
+    return {city:typeof name==='string'?name:city,temp:Math.round(Number(raw)),condition:String(en(cur.condition)||'Current conditions'),observedAt:new Date().toISOString(),stale:false};
+  }
+  throw new Error('No current observations available');
 }

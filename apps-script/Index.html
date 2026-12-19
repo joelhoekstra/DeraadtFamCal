@@ -19,6 +19,8 @@
     dialog{width:min(520px,calc(100% - 30px));border:1px solid var(--line);border-radius:20px;padding:28px;color:var(--ink);box-shadow:0 12px 80px #172f3c33}dialog::backdrop{background:#142e3a55}dialog h2{margin-top:0}dialog label{display:block;font-size:.85rem;margin:18px 0 8px;font-weight:650}dialog p{font-size:.85rem;color:var(--muted);line-height:1.5}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.photo-row{display:flex;align-items:center;gap:15px}.photo-preview{width:92px;height:92px;border-radius:50%;object-fit:cover;background:var(--light)}
     @media(max-aspect-ratio:1/1){.grid{grid-template-columns:1fr}.event{padding:20px 0}.shell{max-width:980px}.header{margin-bottom:24px}.card{padding:26px}.clock{font-size:clamp(2.5rem,8vw,5rem)}}
     @media(max-width:540px){html{font-size:16px}.shell{padding:16px}.header{gap:9px}.person{gap:8px}.avatar{width:50px;height:50px}.person strong{font-size:1rem}.card{padding:16px}.event{grid-template-columns:72px 1fr}.days{gap:3px}.day{min-height:65px}.gate{margin:5vh 15px;padding:24px}.status{flex-wrap:wrap}}
+    .weather{text-align:right;min-width:120px}.weather strong{font-size:clamp(1.8rem,4vw,3.3rem);letter-spacing:-.06em;line-height:1.1;display:block}.weather .sub{display:block;line-height:1.4}.members-section{margin-bottom:20px}.members-section .heading{margin-bottom:10px}.memberbar{display:flex;gap:10px;overflow-x:auto;padding:4px 3px 8px;scrollbar-width:thin}.member-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-width:104px;max-width:155px;flex:1;padding:10px 8px;color:var(--ink);background:var(--white);border:2px solid transparent;border-radius:18px;text-align:center;overflow-wrap:anywhere}.member-tile[aria-pressed=true]{border-color:var(--accent);background:var(--light)}.member-tile .avatar{width:clamp(58px,9vw,96px);height:clamp(58px,9vw,96px);font-size:1.5rem}.member-tile span:last-child{font-size:.9rem}.member-add{min-width:100px;align-self:stretch;background:transparent;border:1px dashed #a8b8b1}.member-add .avatar{background:transparent;font-size:2.1rem}.member-controls{display:flex;gap:8px;align-items:center}.member-controls button,.heading button{font-size:.8rem;min-height:42px;padding:8px 11px}.notes-card{margin-top:22px}.notes-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px}.sticky{border:0;border-radius:10px;min-height:112px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;align-self:stretch;font-weight:550;background:#fff3c8;line-height:1.5;padding:18px}.sticky:nth-child(3n+2){background:#dcece6}.sticky:nth-child(3n){background:#f3dfd8}.chore>span{flex:1}.assignment{font:inherit;font-size:.78rem;max-width:40%;border:1px solid var(--line);border-radius:8px;padding:8px;background:white;color:var(--muted);min-height:40px}.add{flex-wrap:wrap}.add .field{flex:1 1 170px}.add select{font:inherit;flex:1 1 120px}.add button{flex:none}textarea.field{font:inherit;resize:vertical;line-height:1.45}.danger{color:var(--danger)}.member-tile:disabled{opacity:.6}
+    @media(max-width:540px){.member-tile{min-width:83px;padding:8px 5px}.member-tile .avatar{width:54px;height:54px}.member-tile span:last-child{font-size:.8rem}.weather strong{font-size:1.9rem}.weather .sub{font-size:.72rem}.member-controls button{min-height:42px}.chore{gap:8px}.assignment{max-width:36%}.notes-grid{grid-template-columns:1fr}.sticky{min-height:80px}}
   </style>
 </head>
 <body>
@@ -36,8 +38,9 @@
   <main id="app" class="shell" hidden>
     <header class="header">
       <div><div id="date" class="date"></div><div id="clock" class="clock"></div></div>
-      <div class="person"><div><strong id="personName">Family</strong><span class="sub">Family calendar</span></div><div id="avatar" class="avatar">F</div></div>
+      <div class="weather" aria-label="Local weather"><span id="weatherCity" class="sub">Local weather</span><strong id="weatherTemp">—</strong><span id="weatherCondition" class="sub">Loading weather…</span><span id="weatherUpdated" class="sub"></span></div>
     </header>
+    <section class="members-section" aria-label="Family members"><div class="heading"><h2 id="personName">Family</h2><div class="member-controls"><button id="editMember" hidden>Edit person</button></div></div><div id="memberList" class="memberbar"></div></section>
     <div id="status" class="status" role="status"><span id="statusText">Connecting…</span><button id="refresh">Refresh</button></div>
     <div class="grid">
       <section class="card">
@@ -47,18 +50,20 @@
         <div id="events"></div>
       </section>
       <section class="card">
-        <div class="heading"><h2>Chores</h2><span id="progress"></span></div>
+        <div class="heading"><h2 id="choreHeading">Chores</h2><span id="progress"></span></div>
         <div id="chores"></div>
         <form id="addForm" class="add">
           <input id="choreTitle" class="field" placeholder="Add a chore" maxlength="120" aria-label="New chore" required>
+          <select id="choreMember" class="field" aria-label="Assign chore to"></select>
           <button class="primary" id="addButton" type="submit">Add</button>
         </form>
       </section>
     </div>
-    <footer class="footer"><span id="saved"></span><div><button id="editProfile">Edit profile</button> <button id="logout">Disconnect</button></div></footer>
+    <section class="card notes-card"><div class="heading"><h2>Sticky notes</h2><button id="addNote">+ Add note</button></div><div id="notes" class="notes-grid"></div></section>
+    <footer class="footer"><span id="saved"></span><div><button id="editProfile">Edit household</button> <button id="logout">Disconnect</button></div></footer>
   </main>
   <dialog id="profileDialog">
-    <h2>Family profile</h2>
+    <h2 id="profileHeading">Family profile</h2>
     <form id="profileForm">
       <label for="profileName">Display name</label>
       <input id="profileName" class="field" maxlength="40" required>
@@ -66,9 +71,10 @@
       <div class="photo-row"><img id="preview" class="photo-preview" alt="" hidden><input id="photoInput" type="file" accept="image/*" class="field"></div>
       <p id="photoHint">Images are cropped to a square and resized before upload. The saved photo stays in your private Drive folder.</p>
       <div id="photoError" class="error" role="alert"></div>
-      <div class="actions"><button id="saveProfile" type="submit" class="primary">Save profile</button><button id="cancelProfile" type="button">Cancel</button></div>
+      <div class="actions"><button id="saveProfile" type="submit" class="primary">Save profile</button><button id="cancelProfile" type="button">Cancel</button><button id="archiveMember" class="danger" type="button" hidden>Remove person</button></div>
     </form>
   </dialog>
+  <dialog id="noteDialog"><h2 id="noteHeading">Sticky note</h2><form id="noteForm"><label for="noteText">Note</label><textarea id="noteText" class="field" maxlength="500" rows="5" required></textarea><div id="noteError" class="error" role="alert"></div><div class="actions"><button id="noteSave" class="primary" type="submit">Save note</button><button id="noteCancel" type="button">Cancel</button><button id="noteArchive" class="danger" type="button" hidden>Remove note</button></div></form></dialog>
   <script>
   'use strict';
   const $ = id => document.getElementById(id);
@@ -78,6 +84,8 @@
   let key = '', data = null, selected = '', selectedPhoto = null, photoCacheId = '', photoCache = null;
   let connected = false, busy = false, syncing = false, frameReady = false, intervalId;
   let pendingChore = null, generation = 0, photoBusy = false;
+  const memberPhotos=new Map();
+  let selectedMember='', editingMember=null, editingNote=null, weatherState=null,weatherBusy=false,weatherRequested=false;
   const zone = 'America/Toronto';
   function readStorage(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
   function writeStorage(k,v) { try { localStorage.setItem(k,v); } catch (_) {} }
@@ -103,13 +111,50 @@
   function syncClock(){const now=new Date();$('clock').textContent=fmt(now,{hour:'numeric',minute:'2-digit',hour12:true});$('date').textContent=fmt(now,{weekday:'long',month:'long',day:'numeric'});}
   syncClock();setInterval(syncClock,15000);
   function newEl(tag,text,cls){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;}
-  function disableActions(){const disabled=busy||syncing||!connected;$('addButton').disabled=disabled;$('editProfile').disabled=disabled;$('saveProfile').disabled=disabled||photoBusy;document.querySelectorAll('.check').forEach(el=>el.disabled=disabled);}
+  function disableActions(){const disabled=busy||syncing||!connected;for(const id of ['addButton','editProfile','editMember','addNote','noteSave','noteArchive','archiveMember'])$(id).disabled=disabled; $('saveProfile').disabled=disabled||photoBusy;document.querySelectorAll('.check,.assignment,.member-add,.sticky').forEach(el=>el.disabled=disabled);}
+  function avatar(name,photo){const a=newEl('div',undefined,'avatar');if(photo){const img=newEl('img');img.src=photo;img.alt='';a.append(img);}else a.textContent=(name||'?').trim().slice(0,1).toUpperCase();return a;}
+  function renderMembers(){
+    const members=data.members||[];
+    if(selectedMember&&!members.some(m=>m.id===selectedMember))selectedMember='';
+    const list=$('memberList'),scroll=list.scrollLeft;list.replaceChildren();$('personName').textContent=data.name;
+    const all={id:'',name:'Everyone',photoId:data.photoId};
+    for(const m of [all,...members]){
+      const b=newEl('button',undefined,'member-tile');b.type='button';b.setAttribute('aria-pressed',String(m.id===selectedMember));
+      const a=avatar(m.name,m.id?memberPhotos.get(m.photoId):photoCacheId===data.photoId?photoCache:null);if(!m.id)a.id='avatar';
+      b.append(a,newEl('span',m.name));b.onclick=()=>{selectedMember=m.id;$('choreMember').value=m.id;render();};list.append(b);
+    }
+    const add=newEl('button',undefined,'member-tile member-add');add.id='addMember';add.type='button';add.append(newEl('div','+','avatar'),newEl('span','Add person'));add.onclick=()=>openProfile({id:id(),name:'',photoId:''},true);list.append(add);list.scrollLeft=scroll;
+    const member=members.find(m=>m.id===selectedMember);$('editMember').hidden=!member;$('editMember').textContent=member?'Edit '+member.name:'Edit person';
+    $('choreHeading').textContent=member?member.name+' · Chores':'Chores';
+  }
+  function assignmentOptions(select,value){
+    select.replaceChildren();select.append(newEl('option','Unassigned'));select.options[0].value='';
+    for(const m of data.members||[]){const o=newEl('option',m.name);o.value=m.id;select.append(o);}
+    if(value&&!Array.from(select.options).some(o=>o.value===value)){const o=newEl('option','Former profile');o.value=value;select.append(o);}
+    select.value=value||'';
+  }
+  function renderNotes(){
+    const box=$('notes');box.replaceChildren();const notes=data.notes||[];
+    if(!notes.length)box.append(newEl('p','No notes yet. Add a reminder for the family.','empty'));
+    for(const n of notes){const b=newEl('button',n.text,'sticky');b.type='button';b.onclick=()=>openNote(n);box.append(b);}
+  }
+  function renderWeather(){
+    const w=weatherState;
+    $('weatherCity').textContent=w?.city||'Local weather';
+    $('weatherTemp').textContent=w&&Number.isFinite(w.temp)?w.temp+'°C':'—';
+    $('weatherCondition').textContent=w?.condition||'Loading weather…';
+    $('weatherUpdated').textContent=!live?'Sample weather · demo':w?.observedAt?(w.stale?'Last available ':'Updated ')+fmt(new Date(w.observedAt),{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+  }
+  async function updateWeather(){
+    if(weatherBusy||!connected)return;
+    weatherBusy=true;weatherRequested=true;const at=generation;
+    try{const w=await rpc('getWeather',key);if(at===generation)weatherState=w;}
+    catch(_){if(at===generation)weatherState=weatherState?{...weatherState,stale:true}:{city:'Local weather',temp:null,condition:'Weather unavailable',stale:true};}
+    finally{weatherBusy=false;if(at===generation)renderWeather();}
+  }
   function render(){
     if(!data)return;
-    $('personName').textContent=data.name;
-    $('avatar').replaceChildren();
-    if(photoCacheId === data.photoId && photoCache){const img=document.createElement('img');img.src=photoCache;img.alt=data.name;$('avatar').append(img)}
-    else $('avatar').textContent=(data.name||'Family').slice(0,1).toUpperCase();
+    renderMembers();renderNotes();renderWeather();
     const today=dateKey(new Date());
     const allDays=Array.from({length:7},(_,i)=>dayAt(today,i));
     if(!allDays.some(d=>dateKey(d)===selected))selected=today;
@@ -135,12 +180,14 @@
       for(const ev of events){const row=newEl('div',undefined,'event');const label=ev.allDay?'All day':fmt(new Date(ev.start),{hour:'numeric',minute:'2-digit'});row.append(newEl('time',label),newEl('div',ev.title));box.append(row);}
     }
     const chores=$('chores');chores.replaceChildren();
-    $('progress').textContent=data.chores.filter(c=>c.done).length+' of '+data.chores.length+' done';
-    if(!data.chores.length)chores.append(newEl('p','No chores yet.','empty'));
-    for(const c of data.chores){
+    const visible=data.chores.filter(c=>!selectedMember||c.memberId===selectedMember);
+    $('progress').textContent=visible.filter(c=>c.done).length+' of '+visible.length+' done';
+    if(!visible.length)chores.append(newEl('p','No chores yet.','empty'));
+    const previous=$('choreMember').value;assignmentOptions($('choreMember'),selectedMember||((data.members||[]).some(m=>m.id===previous)?previous:''));
+    for(const c of visible){
       const row=newEl('div',undefined,'chore'+(c.done?' done':''));const b=newEl('button','✓','check');
       b.type='button';b.setAttribute('aria-label',(c.done?'Mark incomplete: ':'Complete: ')+c.title);b.setAttribute('aria-pressed',String(c.done));
-      b.onclick=()=>mutate('setChoreDone',[c.id,!c.done]);row.append(b,newEl('span',c.title));chores.append(row);
+      b.onclick=()=>mutate('setChoreDone',[c.id,!c.done]);const assign=newEl('select',undefined,'assignment');assign.setAttribute('aria-label','Assign '+c.title);assignmentOptions(assign,c.memberId||'');assign.onchange=()=>mutate('assignChore',[c.id,assign.value]);row.append(b,newEl('span',c.title),assign);chores.append(row);
     }
     $('saved').textContent=(live?'Last synced ':'Demo · saved locally · ')+fmt(new Date(data.now),{hour:'numeric',minute:'2-digit'});
     disableActions();
@@ -157,19 +204,21 @@
     if(syncing)return false;
     syncing=true;disableActions();const at=generation;
     try{
-      const result=await rpc('getDashboard',key,forcePhoto||!photoCacheId);
+      const result=await rpc('getDashboard',key,forcePhoto||!photoCacheId,forcePhoto?[]:[...memberPhotos.keys()]);
       if(at!==generation)return false;
       if(result.photoId!==photoCacheId && result.photo===null && result.photoId && !result.photoError){
-        const updated=await rpc('getDashboard',key,true);
+        const updated=await rpc('getDashboard',key,true,[]);
         if(at!==generation)return false;
         data=updated;
       } else data=result;
       if(data.photo){photoCache=data.photo;photoCacheId=data.photoId;}
       else if(!data.photoId){photoCache=null;photoCacheId='';}
+      for(const m of data.members||[])if(m.photoId&&m.photo)memberPhotos.set(m.photoId,m.photo);
+      const activePhotos=new Set((data.members||[]).map(m=>m.photoId));for(const pid of memberPhotos.keys())if(!activePhotos.has(pid))memberPhotos.delete(pid);
       connected=true;
       $('gate').hidden=true;$('app').hidden=false;
       status(live?(data.calendarError||data.photoError?'Connected · check calendar/photo status':'Connected · Google data'):'Demo mode · no Google data',data.calendarError||data.photoError?'warn':'ok');
-      render();return true;
+      render();if(!weatherRequested)updateWeather();return true;
     }catch(e){
       if(at!==generation)return false;
       connected=false;
@@ -193,18 +242,30 @@
       return false;
     }finally{busy=false;disableActions();}
   }
-  $('refresh').onclick=()=>{if(!busy)refresh(true);};
+  $('refresh').onclick=()=>{if(!busy)refresh(true).then(ok=>{if(ok)updateWeather();});};
   $('addForm').onsubmit=async e=>{
     e.preventDefault();const title=$('choreTitle').value.trim();if(!title||busy)return;
-    if(!pendingChore||pendingChore.title!==title)pendingChore={id:id(),title};
-    const ok=await mutate('addChore',[pendingChore.id,title]);
+    const memberId=$('choreMember').value;if(!pendingChore||pendingChore.title!==title||pendingChore.memberId!==memberId)pendingChore={id:id(),title,memberId};
+    const ok=await mutate('addChore',[pendingChore.id,title,memberId]);
     if(ok){$('choreTitle').value='';pendingChore=null;}
   };
-  $('editProfile').onclick=()=>{
-    if(!connected)return;selectedPhoto=null;$('profileName').value=data.name;$('photoInput').value='';$('photoError').textContent='';
-    $('preview').hidden=!photoCache;if(photoCache)$('preview').src=photoCache;
+  function openProfile(member=null,isNew=false){
+    if(!connected||busy||syncing||photoBusy)return;editingMember=member?{...member,isNew}:null;selectedPhoto=null;$('profileName').value=member?member.name:data.name;$('photoInput').value='';$('photoError').textContent='';
+    const photo=member?memberPhotos.get(member.photoId):photoCache;$('preview').hidden=!photo;if(photo)$('preview').src=photo;else $('preview').removeAttribute('src');
+    $('profileHeading').textContent=member?(isNew?'Add family member':'Edit '+member.name):'Family profile';$('archiveMember').hidden=!member||isNew;
     $('profileDialog').showModal();
-  };
+  }
+  $('editProfile').onclick=()=>openProfile();
+  $('editMember').onclick=()=>{const m=(data.members||[]).find(m=>m.id===selectedMember);if(m)openProfile(m);};
+  $('archiveMember').onclick=async()=>{if(!editingMember||photoBusy)return;if(!confirm('Remove this profile? Its chores and photo will be kept in storage.'))return;
+    if(await mutate('archiveMember',[editingMember.id]))$('profileDialog').close();else $('photoError').textContent='Removal not confirmed. Refresh and try again.';};
+  function openNote(note=null){
+    if(!connected||busy||syncing)return;editingNote=note?{...note,isNew:false}:{id:id(),text:'',isNew:true};$('noteHeading').textContent=note?'Edit sticky note':'Add sticky note';$('noteText').value=editingNote.text;$('noteError').textContent='';$('noteArchive').hidden=!note;$('noteDialog').showModal();
+  }
+  $('addNote').onclick=()=>openNote();
+  $('noteCancel').onclick=()=>$('noteDialog').close();
+  $('noteForm').onsubmit=async e=>{e.preventDefault();if(!editingNote)return;const body=$('noteText').value.trim();if(!body)return;if(await mutate('saveNote',[editingNote.id,body]))$('noteDialog').close();else $('noteError').textContent='Save not confirmed. Refresh and try again.';};
+  $('noteArchive').onclick=async()=>{if(editingNote&&confirm('Remove this note?')){if(await mutate('archiveNote',[editingNote.id]))$('noteDialog').close();else $('noteError').textContent='Removal not confirmed. Refresh and try again.';}};
   $('cancelProfile').onclick=()=>$('profileDialog').close();
   $('photoInput').onchange=async()=>{
     selectedPhoto=null;$('photoError').textContent='';const f=$('photoInput').files[0];if(!f)return;
@@ -224,12 +285,17 @@
   };
   $('profileForm').onsubmit=async e=>{
     e.preventDefault();const name=$('profileName').value.trim();if(!name||busy||syncing||photoBusy)return;
+    if(editingMember){
+      if(await mutate('saveMember',[editingMember.id,name,selectedPhoto||''])){selectedMember=editingMember.id;render();$('profileDialog').close();selectedPhoto=null;}
+      else $('photoError').textContent='Profile not confirmed. Refresh and try again.';
+      return;
+    }
     if(name!==data.name && !await mutate('saveProfileName',[name])){$('photoError').textContent='Name not confirmed. Refresh and try again.';return;}
     if(selectedPhoto && !await mutate('uploadProfilePhoto',[selectedPhoto])){$('photoError').textContent='Photo not confirmed. Refresh and try again.';return;}
     $('profileDialog').close();selectedPhoto=null;
   };
   function disconnect(message='Enter the access key to reconnect.'){
-    generation++;connected=false;key='';data=null;photoCache=null;photoCacheId='';pendingChore=null;removeStorage(storageKey);
+    generation++;connected=false;key='';data=null;photoCache=null;photoCacheId='';pendingChore=null;memberPhotos.clear();selectedMember='';weatherState=null;weatherRequested=false;removeStorage(storageKey);if($('noteDialog').open)$('noteDialog').close();
     if($('profileDialog').open)$('profileDialog').close();
     $('app').hidden=true;$('gate').hidden=false;$('gateMessage').textContent=message;
     $('key').value='';$('loginError').textContent='';$('login').hidden=!live||!frameReady;
@@ -253,7 +319,7 @@
         clearTimeout(timer);window.removeEventListener('message',listener);resolve(true);
       }
       window.addEventListener('message',listener);
-      const timer=setTimeout(()=>{window.removeEventListener('message',listener);reject(new Error('Open the configured GitHub Pages wrapper, not the direct Apps Script URL.'));},2500);
+      const timer=setTimeout(()=>{window.removeEventListener('message',listener);reject(new Error('Open the configured GitHub Pages wrapper, not the direct Apps Script URL.'));},8000);
       window.top.postMessage({type:'family-calendar:hello',nonce},origin);
     });
   }
@@ -273,6 +339,7 @@
   window.addEventListener('online',()=>{if(data)refresh()});
   window.addEventListener('offline',()=>{if(data){connected=false;status('Offline · showing last loaded data.','warn');disableActions();}});
   intervalId=setInterval(()=>{if(data&&!busy&&!syncing&&navigator.onLine)refresh();},60000);
+  setInterval(()=>{if(data&&navigator.onLine)updateWeather();},15*60000);
   // Local standalone demonstration. Never calls Google or displays private data.
   function initialDemo(){
     const now=new Date(), today=dateKey(now);
@@ -288,9 +355,17 @@
   async function demoApi(name,...args){
     let local;try{local=JSON.parse(readStorage(demoKey)||'null')}catch(_){}
     if(!local)local=initialDemo();
+    if(!local.members)local.members=['Alex','Sam','Riley'].map(name=>({id:id(),name,photoId:'',photo:null}));
+    if(!local.notes)local.notes=[{id:id(),text:'Remember the library books'},{id:id(),text:'Pizza night on Friday'}];
+    if(name==='getWeather')return {city:'Chatham-Kent, ON',temp:2,condition:'Cloudy',observedAt:'',stale:false};
     if(name==='getDashboard'){local.now=new Date().toISOString();writeStorage(demoKey,JSON.stringify(local));return local;}
-    if(name==='addChore'&&!local.chores.some(c=>c.id===args[1]))local.chores.push({id:args[1],title:args[2],done:false});
+    if(name==='addChore'&&!local.chores.some(c=>c.id===args[1]))local.chores.push({id:args[1],title:args[2],done:false,memberId:args[3]||''});
     if(name==='setChoreDone'){const chore=local.chores.find(c=>c.id===args[1]);if(chore)chore.done=args[2];}
+    if(name==='assignChore'){const c=local.chores.find(c=>c.id===args[1]);if(c)c.memberId=args[2];}
+    if(name==='saveMember'){let m=local.members.find(m=>m.id===args[1]);if(!m){m={id:args[1],photoId:'',photo:null};local.members.push(m);}m.name=args[2];if(args[3]){m.photoId=id();m.photo='data:image/jpeg;base64,'+args[3];}}
+    if(name==='archiveMember')local.members=local.members.filter(m=>m.id!==args[1]);
+    if(name==='saveNote'){let n=local.notes.find(n=>n.id===args[1]);if(!n){n={id:args[1]};local.notes.push(n);}n.text=args[2];}
+    if(name==='archiveNote')local.notes=local.notes.filter(n=>n.id!==args[1]);
     if(name==='saveProfileName')local.name=args[1];
     if(name==='uploadProfilePhoto'){local.photo='data:image/jpeg;base64,'+args[1];local.photoId=id();}
     writeStorage(demoKey,JSON.stringify(local));return {ok:true};
