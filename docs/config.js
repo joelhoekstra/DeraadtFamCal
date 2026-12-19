@@ -1,3 +1,2 @@
-// Paste the Apps Script deployed /exec URL here before uploading to GitHub Pages.
-// This URL is not a secret. Never enter the private access key in this file.
-window.FAMILY_CALENDAR_URL = "";
+// Public deployment URL. Never put the household access key in this file.
+window.FAMILY_CALENDAR_URL = "https://script.google.com/macros/s/AKfycbzwwS7u9dRnNbmbB5Q1d4z3YqP9a9qXFxPb1eYLsdqiKn0Fi4MQDj9ftFwxr8EhNuek/exec";
