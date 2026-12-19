@@ -389,3 +389,66 @@ function parseWeather_(json,lat,lon,city) {
   }
   throw new Error('No current observations available');
 }
+
+// Slideshow storage is isolated from profile photos. Existing deployments
+// lazily create the sheet and photo folder only when needed.
+function slideshowSheet_(p) {
+  const s = sheets_(p);
+  const existing = s.ss.getSheetByName('Slideshow');
+  if (existing) return existing;
+  return locked_(() => {
+    const found = s.ss.getSheetByName('Slideshow');
+    if (found) return found;
+    const sh = s.ss.insertSheet('Slideshow');
+    sh.appendRow(['ID','Name','Photo file ID','Thumbnail file ID','Archived']);
+    sh.setFrozenRows(1);
+    sh.getRange('A:D').setNumberFormat('@');
+    return sh;
+  });
+}
+function slideshowFolder_(p) {
+  const stored = p.getProperty('SLIDESHOW_FOLDER_ID');
+  if (stored) return DriveApp.getFolderById(stored);
+  const folder = DriveApp.createFolder('Family Calendar — Slideshow');
+  p.setProperty('SLIDESHOW_FOLDER_ID', folder.getId());
+  return folder;
+}
+function getGallery(key) {
+  const p = authorized_(key), sh = slideshowSheet_(p);
+  return rows_(sh,5).filter(r=>r[0] && r[4] !== true).map(r=>({id:String(r[0]),name:String(r[1])}));
+}
+function uploadSlide(key, photoId, name, jpeg, thumb) {
+  const p = authorized_(key);
+  if (!validId_(photoId)) throw new Error('Invalid photo ID.');
+  const label = text_(name,120), bytes = photoBytes_(jpeg), tiny = photoBytes_(thumb);
+  if (tiny.length > 100000) throw new Error('Thumbnail too large.');
+  const sh = slideshowSheet_(p);
+  return locked_(() => {
+    const rows = rows_(sh,5);
+    if (rows.some(r=>String(r[0])===photoId)) return {ok:true};
+    if (rows.filter(r=>r[0] && r[4]!==true).length >= 100) throw new Error('Gallery is full. Remove a photo first (100 active photos).');
+    const folder = slideshowFolder_(p);
+    const file = folder.createFile(Utilities.newBlob(bytes,'image/jpeg',photoId+'.jpg'));
+    const thumbnail = folder.createFile(Utilities.newBlob(tiny,'image/jpeg',photoId+'-thumb.jpg'));
+    sh.appendRow([photoId,safeCell_(label),file.getId(),thumbnail.getId(),false]);
+    return {ok:true};
+  });
+}
+function getSlidePhoto(key, photoId, thumbnail) {
+  const p = authorized_(key);
+  if (!validId_(photoId)) throw new Error('Invalid photo ID.');
+  const row = rows_(slideshowSheet_(p),5).find(r=>String(r[0])===photoId && r[4]!==true);
+  if (!row) throw new Error('Photo not found.');
+  return photoData_(String(thumbnail===true ? row[3] : row[2]));
+}
+function archiveSlide(key, photoId) {
+  const p = authorized_(key);
+  if (!validId_(photoId)) throw new Error('Invalid photo ID.');
+  const sh = slideshowSheet_(p);
+  return locked_(() => {
+    const i = rows_(sh,5).findIndex(r=>String(r[0])===photoId);
+    if (i < 0) throw new Error('Photo not found.');
+    sh.getRange(i+2,5).setValue(true);
+    return {ok:true};
+  });
+}

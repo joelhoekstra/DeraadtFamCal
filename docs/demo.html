@@ -21,6 +21,10 @@
     @media(max-width:540px){html{font-size:16px}.shell{padding:16px}.header{gap:9px}.person{gap:8px}.avatar{width:50px;height:50px}.person strong{font-size:1rem}.card{padding:16px}.event{grid-template-columns:72px 1fr}.days{gap:3px}.day{min-height:65px}.gate{margin:5vh 15px;padding:24px}.status{flex-wrap:wrap}}
     .weather{text-align:right;min-width:120px}.weather strong{font-size:clamp(1.8rem,4vw,3.3rem);letter-spacing:-.06em;line-height:1.1;display:block}.weather .sub{display:block;line-height:1.4}.members-section{margin-bottom:20px}.members-section .heading{margin-bottom:10px}.memberbar{display:flex;gap:10px;overflow-x:auto;padding:4px 3px 8px;scrollbar-width:thin}.member-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-width:104px;max-width:155px;flex:1;padding:10px 8px;color:var(--ink);background:var(--white);border:2px solid transparent;border-radius:18px;text-align:center;overflow-wrap:anywhere}.member-tile[aria-pressed=true]{border-color:var(--accent);background:var(--light)}.member-tile .avatar{width:clamp(58px,9vw,96px);height:clamp(58px,9vw,96px);font-size:1.5rem}.member-tile span:last-child{font-size:.9rem}.member-add{min-width:100px;align-self:stretch;background:transparent;border:1px dashed #a8b8b1}.member-add .avatar{background:transparent;font-size:2.1rem}.member-controls{display:flex;gap:8px;align-items:center}.member-controls button,.heading button{font-size:.8rem;min-height:42px;padding:8px 11px}.notes-card{margin-top:22px}.notes-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px}.sticky{border:0;border-radius:10px;min-height:112px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;align-self:stretch;font-weight:550;background:#fff3c8;line-height:1.5;padding:18px}.sticky:nth-child(3n+2){background:#dcece6}.sticky:nth-child(3n){background:#f3dfd8}.chore>span{flex:1}.assignment{font:inherit;font-size:.78rem;max-width:40%;border:1px solid var(--line);border-radius:8px;padding:8px;background:white;color:var(--muted);min-height:40px}.add{flex-wrap:wrap}.add .field{flex:1 1 170px}.add select{font:inherit;flex:1 1 120px}.add button{flex:none}textarea.field{font:inherit;resize:vertical;line-height:1.45}.danger{color:var(--danger)}.member-tile:disabled{opacity:.6}
     @media(max-width:540px){.member-tile{min-width:83px;padding:8px 5px}.member-tile .avatar{width:54px;height:54px}.member-tile span:last-child{font-size:.8rem}.weather strong{font-size:1.9rem}.weather .sub{font-size:.72rem}.member-controls button{min-height:42px}.chore{gap:8px}.assignment{max-width:36%}.notes-grid{grid-template-columns:1fr}.sticky{min-height:80px}}
+    .gallery-dialog{width:min(760px,calc(100% - 24px));max-height:calc(100vh - 24px);overflow:auto;padding:24px}.gallery-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.gallery-top h2{margin:0}.photo-tools{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}.gallery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}.gallery-tile{min-width:0;display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:12px;padding:6px}.gallery-tile img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:var(--light)}.gallery-tile span{font-size:.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gallery-tile button{font-size:.78rem;min-height:40px;padding:5px}.gallery-pager{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:15px 0}.slideshow-settings{border-top:1px solid var(--line);margin-top:20px;padding-top:12px}.slideshow-settings h3{margin:0 0 12px;font-size:1rem}.auto-check{display:flex;align-items:center;gap:10px;font-weight:600}.auto-check input{width:24px;height:24px}.slide-options{display:grid;grid-template-columns:1fr 1fr;gap:12px}.slide-options label{margin:8px 0}.slide-options select{font:inherit}
+    .slide-layer{position:fixed;inset:0;z-index:100;overflow:hidden;background:#14292b;color:white;touch-action:manipulation;cursor:pointer;outline:none}.slide-frame{position:absolute;inset:0;opacity:0;transition:opacity .8s ease;overflow:hidden;display:grid;place-items:center}.slide-frame.visible{opacity:1}.slide-frame .blur{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;filter:blur(26px) brightness(.65);transform:scale(1.04)}.slide-frame .sharp{position:relative;width:100%;height:100%;object-fit:contain}.slide-overlay{position:absolute;inset:auto 0 0;display:flex;justify-content:space-between;align-items:flex-end;gap:15px;padding:clamp(20px,4vw,52px);background:linear-gradient(transparent,#000a);pointer-events:none}.slide-clock{font-size:clamp(2rem,6vw,4rem);font-weight:650;letter-spacing:-.05em}.slide-tap{font-size:.8rem;opacity:.8;text-align:right}.slide-loading{position:absolute;top:45%;left:10%;right:10%;text-align:center}.slide-weather{font-size:1.1rem}.gallery-count{margin:8px 0;color:var(--muted);font-size:.85rem}.gallery-message{min-height:1.2rem;font-size:.85rem;color:var(--muted);white-space:pre-wrap}.gallery-message[data-kind=bad]{color:var(--danger)}.gallery-message[data-kind=warn]{color:var(--amber)}
+    @media(max-width:540px){.gallery-dialog{padding:16px}.gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.slide-options{grid-template-columns:1fr}.gallery-tile button{font-size:.7rem}.slide-tap{font-size:.75rem}.member-controls{flex-wrap:wrap;justify-content:flex-end}}
+    @media(prefers-reduced-motion:reduce){.slide-frame{transition:none}}
   </style>
 </head>
 <body>
@@ -40,7 +44,7 @@
       <div><div id="date" class="date"></div><div id="clock" class="clock"></div></div>
       <div class="weather" aria-label="Local weather"><span id="weatherCity" class="sub">Local weather</span><strong id="weatherTemp">—</strong><span id="weatherCondition" class="sub">Loading weather…</span><span id="weatherUpdated" class="sub"></span></div>
     </header>
-    <section class="members-section" aria-label="Family members"><div class="heading"><h2 id="personName">Family</h2><div class="member-controls"><button id="editMember" hidden>Edit person</button></div></div><div id="memberList" class="memberbar"></div></section>
+    <section class="members-section" aria-label="Family members"><div class="heading"><h2 id="personName">Family</h2><div class="member-controls"><button id="galleryButton">Photos</button><button id="editMember" hidden>Edit person</button></div></div><div id="memberList" class="memberbar"></div></section>
     <div id="status" class="status" role="status"><span id="statusText">Connecting…</span><button id="refresh">Refresh</button></div>
     <div class="grid">
       <section class="card">
@@ -75,6 +79,26 @@
     </form>
   </dialog>
   <dialog id="noteDialog"><h2 id="noteHeading">Sticky note</h2><form id="noteForm"><label for="noteText">Note</label><textarea id="noteText" class="field" maxlength="500" rows="5" required></textarea><div id="noteError" class="error" role="alert"></div><div class="actions"><button id="noteSave" class="primary" type="submit">Save note</button><button id="noteCancel" type="button">Cancel</button><button id="noteArchive" class="danger" type="button" hidden>Remove note</button></div></form></dialog>
+  <dialog id="galleryDialog" class="gallery-dialog">
+    <div class="gallery-top"><h2>Family photos</h2><button id="galleryClose" type="button">Done</button></div>
+    <div class="photo-tools"><input type="file" id="galleryInput" multiple accept="image/*" hidden><button id="galleryAdd" class="primary" type="button">+ Add photos</button><button id="galleryStart" type="button">Start slideshow</button></div>
+    <div id="galleryMessage" class="gallery-message" role="status"></div>
+    <div id="galleryCount" class="gallery-count"></div>
+    <div id="galleryGrid" class="gallery-grid"></div>
+    <div id="galleryPager" class="gallery-pager" hidden><button id="galleryPrev">Previous</button><span id="galleryPage"></span><button id="galleryNext">Next</button></div>
+    <div class="slideshow-settings"><h3>Slideshow on this device</h3>
+    <label class="auto-check"><input id="slideAuto" type="checkbox">Start automatically when idle</label>
+    <div class="slide-options"><div><label for="slideIdle">After inactivity of</label><select class="field" id="slideIdle"><option value="1">1 minute</option><option value="3">3 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option></select></div>
+    <div><label for="slideDuration">Change photo every</label><select class="field" id="slideDuration"><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">1 minute</option><option value="120">2 minutes</option></select></div></div>
+    <p id="galleryDeviceHint">Enable automatic mode on the Hearth. Phone uploads do not change these device settings.</p>
+    </div>
+  </dialog>
+  <div id="slideLayer" class="slide-layer" role="button" tabindex="0" aria-label="Slideshow; tap to return to calendar" hidden>
+    <div class="slide-frame" id="slideFrame0"><img class="blur" alt=""><img class="sharp" alt=""></div>
+    <div class="slide-frame" id="slideFrame1"><img class="blur" alt=""><img class="sharp" alt=""></div>
+    <div id="slideLoading" class="slide-loading">Loading photo…</div>
+    <div class="slide-overlay"><div><div id="slideClock" class="slide-clock"></div><div id="slideWeather" class="slide-weather"></div></div><div class="slide-tap">Tap to return to calendar</div></div>
+  </div>
   <script>
   'use strict';
   const $ = id => document.getElementById(id);
@@ -87,6 +111,18 @@
   const memberPhotos=new Map();
   let selectedMember='', editingMember=null, editingNote=null, weatherState=null,weatherBusy=false,weatherRequested=false;
   const zone = 'America/Toronto';
+  const slidePrefsKey='family-calendar-slideshow-device-v1', demoGalleryKey='family-calendar-slideshow-demo-v1';
+  const galleryLimit=100, galleryPageSize=12;
+  let gallery=[], galleryReady=false, gallerySyncing=false, galleryBusy=false, galleryPage=0, galleryRenderToken=0;
+  let slidesActive=false, slideSession=0, slideTimer=null, slideIndex=-1, activeFrame=0, lastActivity=Date.now();
+  const fullSlideUrls=new Map(), thumbSlideUrls=new Map(), pendingSlideUrls=new Map();
+  function slidePrefs(raw){
+    let p={};try{p=JSON.parse(raw||'{}')||{}}catch(_){}
+    const idle=[1,3,5,10,15].includes(Number(p.idle))?Number(p.idle):5;
+    const duration=[15,30,60,120].includes(Number(p.duration))?Number(p.duration):30;
+    return {auto:p.auto===true,idle,duration};
+  }
+  let slideshowPrefs=slidePrefs(readStorage(slidePrefsKey));
   function readStorage(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
   function writeStorage(k,v) { try { localStorage.setItem(k,v); } catch (_) {} }
   function removeStorage(k) { try { localStorage.removeItem(k); } catch (_) {} }
@@ -108,7 +144,7 @@
   function fmt(d,opts){return new Intl.DateTimeFormat('en-CA',{...opts,timeZone:zone}).format(d);}
   function dateKey(d){const p=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:zone}).formatToParts(d);return [p.find(x=>x.type==='year').value,p.find(x=>x.type==='month').value,p.find(x=>x.type==='day').value].join('-');}
   function dayAt(key,n=0){const [y,m,d]=key.split('-').map(Number);return new Date(Date.UTC(y,m-1,d+n,17));}
-  function syncClock(){const now=new Date();$('clock').textContent=fmt(now,{hour:'numeric',minute:'2-digit',hour12:true});$('date').textContent=fmt(now,{weekday:'long',month:'long',day:'numeric'});}
+  function syncClock(){const now=new Date();$('clock').textContent=fmt(now,{hour:'numeric',minute:'2-digit',hour12:true});$('date').textContent=fmt(now,{weekday:'long',month:'long',day:'numeric'});$('slideClock').textContent=$('clock').textContent;}
   syncClock();setInterval(syncClock,15000);
   function newEl(tag,text,cls){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;}
   function disableActions(){const disabled=busy||syncing||!connected;for(const id of ['addButton','editProfile','editMember','addNote','noteSave','noteArchive','archiveMember'])$(id).disabled=disabled; $('saveProfile').disabled=disabled||photoBusy;document.querySelectorAll('.check,.assignment,.member-add,.sticky').forEach(el=>el.disabled=disabled);}
@@ -143,6 +179,7 @@
     $('weatherCity').textContent=w?.city||'Local weather';
     $('weatherTemp').textContent=w&&Number.isFinite(w.temp)?w.temp+'°C':'—';
     $('weatherCondition').textContent=w?.condition||'Loading weather…';
+    $('slideWeather').textContent=w&&Number.isFinite(w.temp)?w.temp+'°C · '+(w.condition||''):'';
     $('weatherUpdated').textContent=!live?'Sample weather · demo':w?.observedAt?(w.stale?'Last available ':'Updated ')+fmt(new Date(w.observedAt),{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
   }
   async function updateWeather(){
@@ -215,10 +252,10 @@
       else if(!data.photoId){photoCache=null;photoCacheId='';}
       for(const m of data.members||[])if(m.photoId&&m.photo)memberPhotos.set(m.photoId,m.photo);
       const activePhotos=new Set((data.members||[]).map(m=>m.photoId));for(const pid of memberPhotos.keys())if(!activePhotos.has(pid))memberPhotos.delete(pid);
-      connected=true;
+      if(!connected)lastActivity=Date.now();connected=true;
       $('gate').hidden=true;$('app').hidden=false;
       status(live?(data.calendarError||data.photoError?'Connected · check calendar/photo status':'Connected · Google data'):'Demo mode · no Google data',data.calendarError||data.photoError?'warn':'ok');
-      render();if(!weatherRequested)updateWeather();return true;
+      render();if(!weatherRequested)updateWeather();if(!galleryReady&&!gallerySyncing)syncGallery();return true;
     }catch(e){
       if(at!==generation)return false;
       connected=false;
@@ -295,7 +332,7 @@
     $('profileDialog').close();selectedPhoto=null;
   };
   function disconnect(message='Enter the access key to reconnect.'){
-    generation++;connected=false;key='';data=null;photoCache=null;photoCacheId='';pendingChore=null;memberPhotos.clear();selectedMember='';weatherState=null;weatherRequested=false;removeStorage(storageKey);if($('noteDialog').open)$('noteDialog').close();
+    generation++;stopSlideshow();clearGallery();connected=false;key='';data=null;photoCache=null;photoCacheId='';pendingChore=null;memberPhotos.clear();selectedMember='';weatherState=null;weatherRequested=false;removeStorage(storageKey);if($('noteDialog').open)$('noteDialog').close();
     if($('profileDialog').open)$('profileDialog').close();
     $('app').hidden=true;$('gate').hidden=false;$('gateMessage').textContent=message;
     $('key').value='';$('loginError').textContent='';$('login').hidden=!live||!frameReady;
@@ -336,6 +373,187 @@
     }catch(e){$('gateMessage').textContent=errorMessage(e);$('retryGate').hidden=false;}
   }
   $('retryGate').onclick=start;
+  // Gallery and idle slideshow; independent of the regular calendar RPCs.
+  function galleryMessage(message='',kind='ok'){$('galleryMessage').textContent=message;$('galleryMessage').dataset.kind=kind;}
+  function galleryControls(){
+    $('galleryAdd').disabled=!connected||galleryBusy||gallerySyncing||!galleryReady||gallery.length>=galleryLimit;
+    $('galleryStart').disabled=!connected||!gallery.length||galleryBusy;
+    $('galleryClose').disabled=galleryBusy;
+    document.querySelectorAll('.gallery-remove').forEach(b=>b.disabled=galleryBusy||gallerySyncing||!connected);
+  }
+  function releaseSlideUrl(map,photoId){const url=map.get(photoId);if(url){URL.revokeObjectURL(url);map.delete(photoId);}}
+  function clearGallery(){
+    galleryRenderToken++;gallery=[];galleryReady=false;galleryBusy=false;gallerySyncing=false;
+    for(const id of fullSlideUrls.keys())releaseSlideUrl(fullSlideUrls,id);
+    for(const id of thumbSlideUrls.keys())releaseSlideUrl(thumbSlideUrls,id);
+    pendingSlideUrls.clear();
+    if($('galleryDialog').open)$('galleryDialog').close();
+    $('galleryGrid').replaceChildren();
+  }
+  async function syncGallery(showError=false){
+    if(!connected||gallerySyncing)return false;
+    gallerySyncing=true;galleryControls();const at=generation;
+    try{
+      const list=await rpc('getGallery',key);if(at!==generation)return false;
+      if(!Array.isArray(list))throw new Error('Gallery not available.');
+      const changed=JSON.stringify(gallery)!==JSON.stringify(list);
+      gallery=list;galleryReady=true;
+      const ids=new Set(gallery.map(p=>p.id));
+      for(const id of fullSlideUrls.keys())if(!ids.has(id))releaseSlideUrl(fullSlideUrls,id);
+      for(const id of thumbSlideUrls.keys())if(!ids.has(id))releaseSlideUrl(thumbSlideUrls,id);
+      if(!gallery.length&&slidesActive)stopSlideshow();
+      if($('galleryDialog').open&&!galleryBusy){if(changed||showError)renderGallery();galleryMessage();}
+      return true;
+    }catch(e){if(at===generation&&(showError||$('galleryDialog').open))galleryMessage('Photos could not be loaded. '+errorMessage(e),'warn');return false;}
+    finally{if(at===generation){gallerySyncing=false;galleryControls();}}
+  }
+  async function slideUrl(photoId,thumb=false){
+    const map=thumb?thumbSlideUrls:fullSlideUrls;
+    if(map.has(photoId))return map.get(photoId);
+    const token=(thumb?'t:':'f:')+photoId;
+    if(pendingSlideUrls.has(token))return pendingSlideUrls.get(token);
+    const at=generation;
+    const work=(async()=>{
+      const dataUrl=await rpc('getSlidePhoto',key,photoId,thumb);
+      if(at!==generation||!gallery.some(p=>p.id===photoId))throw new Error('Photo is no longer available.');
+      if(typeof dataUrl!=='string'||!dataUrl.startsWith('data:image/jpeg;base64,'))throw new Error('Photo could not be read.');
+      const binary=atob(dataUrl.split(',')[1]);const bytes=new Uint8Array(binary.length);
+      for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+      const url=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}));map.set(photoId,url);return url;
+    })();
+    pendingSlideUrls.set(token,work);
+    try{return await work;}finally{if(pendingSlideUrls.get(token)===work)pendingSlideUrls.delete(token);}
+  }
+  function renderGallery(){
+    const box=$('galleryGrid');box.replaceChildren();const token=++galleryRenderToken;
+    const pages=Math.max(1,Math.ceil(gallery.length/galleryPageSize));galleryPage=Math.max(0,Math.min(galleryPage,pages-1));
+    $('galleryCount').textContent=gallery.length+' / '+galleryLimit+' photos';
+    $('galleryPager').hidden=pages<=1;$('galleryPage').textContent=(galleryPage+1)+' / '+pages;
+    $('galleryPrev').disabled=galleryPage===0;$('galleryNext').disabled=galleryPage>=pages-1;
+    if(!gallery.length)box.append(newEl('p','Add some family photos to start your slideshow.','empty'));
+    const tasks=[];
+    for(const p of gallery.slice(galleryPage*galleryPageSize,(galleryPage+1)*galleryPageSize)){
+      const tile=newEl('div',undefined,'gallery-tile'),img=newEl('img');img.alt=p.name;
+      const name=newEl('span',p.name);name.title=p.name;
+      const remove=newEl('button','Remove','gallery-remove');remove.type='button';remove.setAttribute('aria-label','Remove '+p.name);remove.onclick=()=>removeSlide(p);
+      tile.append(img,name,remove);box.append(tile);tasks.push({img,p});
+    }
+    galleryControls();
+    // Load small thumbnails in groups of three, not the entire gallery at once.
+    (async()=>{for(let i=0;i<tasks.length&&token===galleryRenderToken;i+=3)await Promise.all(tasks.slice(i,i+3).map(async({img,p})=>{try{const url=await slideUrl(p.id,true);if(token===galleryRenderToken)img.src=url;}catch(_){}}));})();
+  }
+  $('galleryButton').onclick=()=>{
+    if(!connected)return;galleryPage=0;galleryMessage('Loading photos…');
+    $('slideAuto').checked=slideshowPrefs.auto;$('slideIdle').value=String(slideshowPrefs.idle);$('slideDuration').value=String(slideshowPrefs.duration);
+    $('galleryDialog').showModal();renderGallery();
+    syncGallery(true).then(ok=>{if(ok&&!galleryBusy)galleryMessage();});
+  };
+  $('galleryClose').onclick=()=>{if(!galleryBusy)$('galleryDialog').close();};
+  $('galleryDialog').oncancel=e=>{if(galleryBusy)e.preventDefault();};
+  $('galleryDialog').onclose=()=>{galleryRenderToken++;lastActivity=Date.now();};
+  $('galleryPrev').onclick=()=>{galleryPage--;renderGallery();};
+  $('galleryNext').onclick=()=>{galleryPage++;renderGallery();};
+  $('galleryAdd').onclick=()=>{$('galleryInput').click();};
+  async function resizeSlide(file){
+    if(file.size>25*1024*1024)throw new Error('Image larger than 25 MB.');
+    const url=URL.createObjectURL(file);
+    try{
+      const img=new Image();img.src=url;await img.decode();
+      if(!img.naturalWidth||!img.naturalHeight)throw new Error('Unsupported image.');
+      function jpg(max,quality){
+        const scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+        const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));
+        const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);
+        return c.toDataURL('image/jpeg',quality).split(',')[1];
+      }
+      let full=jpg(1600,.84);
+      if(full.length>780000)full=jpg(1400,.73);
+      if(full.length>780000)full=jpg(1100,.65);
+      if(full.length>780000)throw new Error('Image could not be compressed.');
+      return {full,thumb:jpg(200,.75)};
+    }finally{URL.revokeObjectURL(url);}
+  }
+  $('galleryInput').onchange=async()=>{
+    const files=Array.from($('galleryInput').files||[]);$('galleryInput').value='';
+    if(!files.length||galleryBusy||!connected)return;
+    galleryBusy=true;galleryControls();const at=generation;let saved=0;const errors=[];
+    try{
+      for(let i=0;i<files.length;i++){
+        if(at!==generation||!connected)break;
+        if(gallery.length+saved>=galleryLimit){errors.push('Gallery is full.');break;}
+        const file=files[i], name=(file.name||'Family photo').replace(/[\x00-\x1f\x7f]/g,'').slice(0,120)||'Family photo';
+        galleryMessage('Uploading '+(i+1)+' of '+files.length+'…');
+        try{
+          const {full,thumb}=await resizeSlide(file);
+          if(at!==generation)break;
+          const photoId=id();
+          try{await rpc('uploadSlide',key,photoId,name,full,thumb);saved++;}
+          catch(e){
+            // A timed-out upload may have reached storage; check its unique ID
+            // before reporting failure. Never automatically create a second copy.
+            let confirmed=false;try{const list=await rpc('getGallery',key);confirmed=list.some(p=>p.id===photoId);}catch(_){}
+            if(confirmed)saved++;else throw e;
+          }
+        }catch(e){errors.push(name+': '+errorMessage(e));}
+      }
+      if(at===generation){const refreshed=await syncGallery(true);if(!refreshed)errors.push('Gallery refresh failed; reopen Photos to check uploads.');galleryPage=Math.max(0,Math.ceil(gallery.length/galleryPageSize)-1);
+        galleryMessage(saved+' photo'+(saved===1?'':'s')+' uploaded.'+(errors.length?'\n'+errors.slice(0,4).join('\n'):'')+(errors.length>4?'\nMore images failed.':''),errors.length?'warn':'ok');}
+    }finally{if(at===generation){galleryBusy=false;renderGallery();}}
+  };
+  async function removeSlide(p){
+    if(galleryBusy||!connected||!confirm('Remove this photo from the slideshow? The original copy is retained in Drive.'))return;
+    galleryBusy=true;galleryControls();const at=generation;galleryMessage('Removing…');
+    try{await rpc('archiveSlide',key,p.id);if(at!==generation)return;const refreshed=await syncGallery(true);if(at===generation)galleryMessage(refreshed?'Photo removed.':'Removal sent. Reopen Photos to confirm.',refreshed?'ok':'warn');}
+    catch(e){if(at===generation)galleryMessage('Removal not confirmed. '+errorMessage(e),'warn');}
+    finally{if(at===generation){galleryBusy=false;renderGallery();}}
+  }
+  function saveSlidePrefs(){
+    slideshowPrefs=slidePrefs(JSON.stringify({auto:$('slideAuto').checked,idle:Number($('slideIdle').value),duration:Number($('slideDuration').value)}));
+    writeStorage(slidePrefsKey,JSON.stringify(slideshowPrefs));lastActivity=Date.now();
+  }
+  for(const name of ['slideAuto','slideIdle','slideDuration'])$(name).onchange=saveSlidePrefs;
+  function showSlideFrame(url){
+    const next=1-activeFrame, el=$('slideFrame'+next), old=$('slideFrame'+activeFrame);
+    for(const img of el.querySelectorAll('img'))img.src=url;
+    el.classList.add('visible');old.classList.remove('visible');activeFrame=next;
+    $('slideLoading').hidden=true;
+  }
+  function stopSlideshow(){
+    slideSession++;slidesActive=false;clearTimeout(slideTimer);slideTimer=null;lastActivity=Date.now();
+    $('slideLayer').hidden=true;$('slideLoading').hidden=false;
+    for(const n of [0,1]){const el=$('slideFrame'+n);el.classList.remove('visible');for(const img of el.querySelectorAll('img'))img.removeAttribute('src');}
+  }
+  async function advanceSlide(session){
+    if(!slidesActive||session!==slideSession)return;
+    const length=gallery.length;if(!length){stopSlideshow();return;}
+    for(let attempts=0;attempts<Math.min(length,3);attempts++){
+      slideIndex=(slideIndex+1)%gallery.length;const item=gallery[slideIndex];
+      try{
+        const url=await slideUrl(item.id);if(!slidesActive||session!==slideSession)return;
+        const img=new Image();img.src=url;await img.decode();
+        if(!slidesActive||session!==slideSession)return;showSlideFrame(url);
+        const next=gallery[(slideIndex+1)%gallery.length];if(next)slideUrl(next.id).catch(()=>{});
+        slideTimer=setTimeout(()=>advanceSlide(session),slideshowPrefs.duration*1000);return;
+      }catch(_){if(!slidesActive||session!==slideSession)return;}
+    }
+    $('slideLoading').textContent='Unable to load photos. Tap to return.';$('slideLoading').hidden=false;
+    slideTimer=setTimeout(()=>advanceSlide(session),30000);
+  }
+  function startSlideshow(){
+    if(slidesActive||!connected||!gallery.length||galleryBusy)return;
+    if($('galleryDialog').open)$('galleryDialog').close();
+    slidesActive=true;slideIndex=-1;const session=++slideSession;$('slideLoading').textContent='Loading photo…';$('slideLoading').hidden=false;
+    $('slideLayer').hidden=false;$('slideLayer').focus();syncClock();renderWeather();advanceSlide(session);
+  }
+  $('galleryStart').onclick=startSlideshow;
+  $('slideLayer').onclick=stopSlideshow;
+  $('slideLayer').onkeydown=e=>{e.preventDefault();stopSlideshow();};
+  for(const event of ['pointerdown','touchstart','keydown','wheel'])window.addEventListener(event,()=>{lastActivity=Date.now();},{passive:true});
+  setInterval(()=>{
+    if(!slidesActive&&slideshowPrefs.auto&&connected&&gallery.length&&!busy&&!galleryBusy&&!document.hidden&&!$('galleryDialog').open&&!$('profileDialog').open&&!$('noteDialog').open&&Date.now()-lastActivity>=slideshowPrefs.idle*60000)startSlideshow();
+  },5000);
+  setInterval(()=>{if(connected&&navigator.onLine&&!galleryBusy)syncGallery();},120000);
+
   window.addEventListener('online',()=>{if(data)refresh()});
   window.addEventListener('offline',()=>{if(data){connected=false;status('Offline · showing last loaded data.','warn');disableActions();}});
   intervalId=setInterval(()=>{if(data&&!busy&&!syncing&&navigator.onLine)refresh();},60000);
@@ -353,6 +571,15 @@
     ],calendarName:'Sample events',calendarError:'',photoError:'',now:now.toISOString(),timeZone:zone}
   }
   async function demoApi(name,...args){
+    if(['getGallery','uploadSlide','archiveSlide','getSlidePhoto'].includes(name)){
+      let photos=[];try{photos=JSON.parse(readStorage(demoGalleryKey)||'[]')||[]}catch(_){}
+      if(name==='getGallery')return photos.filter(p=>!p.archived).map(p=>({id:p.id,name:p.name}));
+      if(name==='getSlidePhoto'){const p=photos.find(p=>p.id===args[1]&&!p.archived);if(!p)throw new Error('Photo not found.');return 'data:image/jpeg;base64,'+(args[2]?p.thumb:p.full);}
+      if(name==='uploadSlide'&&!photos.some(p=>p.id===args[1])){if(photos.filter(p=>!p.archived).length>=galleryLimit)throw new Error('Gallery is full.');photos.push({id:args[1],name:args[2],full:args[3],thumb:args[4]});}
+      if(name==='archiveSlide')photos=photos.filter(p=>p.id!==args[1]);
+      try{localStorage.setItem(demoGalleryKey,JSON.stringify(photos));}catch(_){throw new Error('Demo browser storage is full. Try fewer photos.');}
+      return {ok:true};
+    }
     let local;try{local=JSON.parse(readStorage(demoKey)||'null')}catch(_){}
     if(!local)local=initialDemo();
     if(!local.members)local.members=['Alex','Sam','Riley'].map(name=>({id:id(),name,photoId:'',photo:null}));

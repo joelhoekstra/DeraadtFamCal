@@ -62,9 +62,17 @@ Perform each test on your MacBook, then on the Hearth in Firefox.
 
 Leave the existing Family Calendar APK pointing at Aurora Deck until these checks pass. We can then update only the APK's target URL, retaining its floating Home button. There is no firmware, root, or ADB requirement to test the web prototype.
 
+## Family photo slideshow
+
+Open **Photos** from the family's normal dashboard URL on any authenticated phone, computer or Hearth. Choose **Add photos**, select multiple images, and wait for the completion message. Uploads are resized to JPEGs of at most 600 KB; thumbnails are generated separately. Unsupported formats (including HEIC on some browsers) are reported individually. The gallery supports 100 active photos. Remove hides a picture from the gallery but retains the private Drive copy. The Slideshow sheet and Family Calendar — Slideshow Drive folder are created lazily, using the same existing permissions. Do not publish that folder or change the access key.
+
+On the Hearth, open Photos and enable **Start automatically when idle**. The default idle delay is five minutes and interval 30 seconds. Preferences are local to the current browser/device; phone uploads do not change Hearth settings. Start slideshow manually to test; tap anywhere to exit. The calendar continues syncing while photos play, and the gallery checks for changes every two minutes. Photos are fetched privately and cached only in memory (not public URLs or service-worker cache); an internet connection is necessary to obtain uncached photos. Demo uploads are saved only in the local browser and limited by its storage quota. The web slideshow does not change Android's screen sleep or brightness setting; configure those on the device if needed.
+
+The update keeps the existing Apps Script deployment and key. Replace Code.gs and Index.html in the existing project; the manifest and OAuth scopes are unchanged. Save, Deploy → Manage deployments → Edit → New version. If Google permissions are requested, approve them from the editor/deployment. No setup or key rotation is required.
+
 ## What is deliberately not implemented
 
-Multiple family profiles and individual photos, a shared seven-day read-only calendar, assigned/unassigned chores (add/complete, no rewards), sticky notes and local weather are implemented. Profile pictures are uploaded to private Drive; direct Google Photos album syncing, meal planning, grocery lists, recurrence, multiple calendars, and photo screensaver are future work. There is not yet background sync, robust offline editing, per-person permissions, or automatic backup; the spreadsheet and photo folder can be exported normally. Old uploads are retained so accidental profile replacement doesn't destroy the previous photo.
+Multiple family profiles and individual photos, a shared seven-day read-only calendar, assigned/unassigned chores (add/complete, no rewards), sticky notes, local weather and a private photo slideshow are implemented. Profile pictures are uploaded to private Drive; direct Google Photos album syncing, meal planning, grocery lists, recurrence, multiple calendars, are future work. There is not yet background sync, robust offline editing, per-person permissions, or automatic backup; the spreadsheet and photo folder can be exported normally. Old uploads are retained so accidental profile replacement doesn't destroy the previous photo.
 
 The PWA service worker caches only the GitHub-hosted static shell, never private calendar responses. Apps Script's ALLOWALL framing requires clickjacking protections; the embedded page challenges its top-level origin before allowing key entry, but that is not a substitute for server-side authorization. The random household key is a simple prototype access mechanism, not enterprise authentication. A shared browser can retain that key in storage; Disconnect clears it, and rotateAccessKey_ revokes old keys. The repository contains only source code and tests, and Pages publishes only docs/. Never expose keys, calendar IDs, or private photos in its public files.
 
@@ -77,7 +85,7 @@ The PWA service worker caches only the GitHub-hosted static shell, never private
 - tests/core.cjs — local Node tests (no deps)
 - tests/smoke.cjs — browser smoke-test script (requires Node Playwright and installed Chromium, set CHROMIUM_PATH if needed)
 
-Core tests cover JS syntax, demo data persistence, duplicate chore ID handling, member assignment, sticky notes, example weather parsing, wrong-key rejection and sheet formula protection. Live Apps Script migration, weather API response, and Hearth rendering of this update still require verification. To run tests locally: `node tests/core.cjs`; optional `node tests/smoke.cjs` after installing Playwright and Chromium.
+Core tests cover JS syntax, demo data persistence, duplicate chore ID handling, member assignment, sticky notes, example weather parsing, wrong-key rejection and sheet formula protection. Slideshow tests exercise a mock Sheets/Drive backend and the browser-only data APIs. Live Apps Script slideshow upload, iOS and Hearth rendering of this update still require verification. To run tests locally: `node tests/core.cjs`; optional `node tests/smoke.cjs` after installing Playwright and Chromium.
 
 References:
 - https://developers.google.com/apps-script/guides/web
