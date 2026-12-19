@@ -1,2 +1,81 @@
-# family-calendar-poc
-Family calendar proof of concept
+# Family Calendar — proof of concept
+
+A plain HTML/CSS/JavaScript family calendar designed to run on the Hearth display, a phone, or a laptop. The production candidate uses Google Apps Script, Google Calendar, Sheets, Drive, and GitHub Pages only. No third-party account, framework, or paid service is required at this scale. This is a test build, not a finished household organizer.
+
+## Try the interface first (no setup)
+
+After Pages is enabled, open https://joelhoekstra.github.io/family-calendar-poc/demo.html (or choose **Try the demo** on the connection screen). You can also open `apps-script/Index.html` locally. You'll see example events, and can add and complete chores or edit the example profile and upload an image. Demo changes are saved in that browser's local storage, not to Google. A browser that blocks storage for local files may not remember them.
+
+The same Index.html is used for the live app. On Apps Script it uses the native `google.script.run` bridge instead of the demo data.
+
+## 1. Set up Google (once)
+
+Use a Google account you control, ideally a test account for this proof of concept. **Do not test with sensitive family events or identifiable photos yet.**
+
+1. Create a separate Google Calendar named Family Calendar Test and add a sample event for today. In its settings, copy Calendar ID under Integrate calendar.
+2. Open https://script.google.com/home and create a **New project**, named Family Calendar POC.
+3. Copy the contents of `apps-script/Code.gs` into Code.gs.
+4. Click **+** by Files → **HTML**, name it **Index**, and paste the contents of `apps-script/Index.html`.
+5. In Project Settings, enable **Show "appsscript.json" manifest file in editor**. Return to the editor and replace its manifest with `apps-script/appsscript.json`.
+6. In Code.gs, paste the test calendar ID into `CONFIG.CALENDAR_ID`. Leaving it blank uses the account's primary calendar. Set `WRAPPER_ORIGIN` to the exact GitHub Pages origin (default https://joelhoekstra.github.io; no repository path or trailing slash). Save.
+7. Select the function **setupFamilyCalendar_** (including the underscore) and click Run. Approve the Google permissions. It creates a private spreadsheet and photo folder, and prints their links plus a random access key in the Execution log. Copy the key somewhere private. Do not put it into GitHub, a URL, or this chat. If you lose it, run **rotateAccessKey_** in the editor instead.
+
+The manifest requests Calendar read-only and standard Sheets/Drive permissions; the code only operates on the configured calendar and its own created files. Run setup only once.
+
+## 2. Deploy the web app
+
+In Apps Script, choose **Deploy → New deployment → Web app**.
+
+- Execute as: **Me**
+- Who has access: **Anyone** (including users not signed into Google)
+- Click Deploy and authorize if required.
+- Copy the provided web app URL ending in **/exec** (not /dev).
+
+Why Anyone? It permits an embedded app to load without requiring every household device to authenticate with a Google account. Each operation that reads or changes household data checks the separate access key on the server. The shared key grants both read and write access. Don't use real private family data until the live access and browser tests pass. If your account doesn't allow anonymous deployment, stop; don't reduce security settings or make your Drive/calendar public.
+
+## 3. Put the PWA on GitHub Pages
+
+1. The repository already contains all files. In [Settings → Pages](https://github.com/joelhoekstra/family-calendar-poc/settings/pages), choose **Deploy from a branch → main → /docs** and save.
+2. Visit https://joelhoekstra.github.io/family-calendar-poc/ once Pages has deployed. If the Google deployment is not ready, select **Try the demo**.
+3. Once Apps Script is deployed, paste the /exec URL into the connection screen. The browser remembers it. Alternatively edit `docs/config.js` once with the /exec URL so all devices connect automatically. The URL is not a secret, but never put the access key in the repo.
+4. Enter the generated private access key on the display. The app checks that its containing site is the configured origin; opening the /exec URL directly is deliberately not the normal way in.
+
+For a subsequent Apps Script code update, use Deploy → Manage deployments → Edit → New version, which keeps the same /exec URL.
+
+## 4. Test before replacing Aurora Deck
+
+Perform each test on your MacBook, then on the Hearth in Firefox.
+
+- [ ] Open Pages; app displays without Google's normal outer banner.
+- [ ] Wrong key does not reveal calendar details, photo or chores.
+- [ ] Correct key shows the test event on the correct date.
+- [ ] Add a chore and complete it. Inspect the new spreadsheet: change is saved.
+- [ ] Edit the profile and upload a non-sensitive JPEG/PNG. View the private Drive folder: resized JPEG is stored. Refresh; photo is still there.
+- [ ] Open the same URL in a second browser, enter the key, and verify that the changes are synchronized.
+- [ ] Add site to home screen in Firefox; verify full-screen/standalone launch and touch.
+- [ ] Turn off Wi-Fi briefly. An already-loaded app should retain the last view and display an offline notice. When back online, confirm sync. On a cold offline launch the static wrapper can load but Google data is unavailable.
+- [ ] Reboot the Hearth. Verify the shortcut opens, data loads, and access key persists. If Firefox blocks or clears cross-site storage, the app may ask again; that is a dealbreaker to resolve before installing for the family.
+
+Leave the existing Family Calendar APK pointing at Aurora Deck until these checks pass. We can then update only the APK's target URL, retaining its floating Home button. There is no firmware, root, or ADB requirement to test the web prototype.
+
+## What is deliberately not implemented
+
+One household profile only, basic seven-day read-only calendar, and basic persistent chores (add/complete, no rewards). Profile pictures are uploaded to Drive; direct Google Photos album syncing, meal planning, grocery lists, recurrence, multiple people/calendars, and photo screensaver are future work. There is not yet background sync, robust offline editing, per-person permissions, or automatic backup; the spreadsheet and photo folder can be exported normally. Old uploads are retained so accidental profile replacement doesn't destroy the previous photo.
+
+The PWA service worker caches only the GitHub-hosted static shell, never private calendar responses. Apps Script's ALLOWALL framing requires clickjacking protections; the embedded page challenges its top-level origin before allowing key entry, but that is not a substitute for server-side authorization. The random household key is a simple prototype access mechanism, not enterprise authentication. A shared browser can retain that key in storage; Disconnect clears it, and rotateAccessKey_ revokes old keys. The repository contains only source code and tests, and Pages publishes only docs/. Never expose keys, calendar IDs, or private photos in its public files.
+
+## Files and verification
+
+- apps-script/Code.gs — data/permissions and Google services
+- apps-script/Index.html — touch-friendly interface / standalone demo
+- apps-script/appsscript.json — manifest
+- docs/ — GitHub-hosted PWA wrapper and browser-only demo; only this folder is published
+- tests/core.cjs — local Node tests (no deps)
+- tests/smoke.cjs — browser smoke-test script (requires Node Playwright and installed Chromium, set CHROMIUM_PATH if needed)
+
+Core checks passed for JS syntax, demo data persistence, duplicate chore ID handling, wrong-key rejection and sheet formula protection. Browser testing could not run in the build environment because the Chromium executable was missing. Live Google APIs, iframe behavior, photo picker and Hearth reboot are not yet verified. To run tests locally: `node tests/core.cjs`; optional `node tests/smoke.cjs` after installing Playwright and Chromium.
+
+References:
+- https://developers.google.com/apps-script/guides/web
+- https://developers.google.com/apps-script/guides/html/communication
+- https://developers.google.com/apps-script/reference/html/x-frame-options-mode
