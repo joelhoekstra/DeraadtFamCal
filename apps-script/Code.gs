@@ -171,7 +171,7 @@ function locked_(work) {
   } finally { lock.releaseLock(); }
 }
 
-function getDashboard(key, includePhoto, knownPhotoIds) {
+function getDashboard(key, includePhoto, knownPhotoIds, separateCalendar) {
   const p = authorized_(key);
   const s = ensureTables_(sheets_(p));
   const profileRow = s.profile.getRange(2,1,1,2).getValues()[0];
@@ -201,7 +201,7 @@ function getDashboard(key, includePhoto, knownPhotoIds) {
   const notes = rows_(notes_(s),4).filter(r=>r[0] && r[3] !== true).map(r=>({id:String(r[0]),text:String(r[1]||'')}));
   let events = [], calendarName = '', calendarError = '';
   const now = new Date();
-  try {
+  if(separateCalendar !== true) try {
     const calendar = CONFIG.CALENDAR_ID
       ? CalendarApp.getCalendarById(CONFIG.CALENDAR_ID)
       : CalendarApp.getDefaultCalendar();
@@ -655,6 +655,121 @@ function clearPurchased(key){
   return locked_(()=>{
     const rows=rows_(sh,4);
     for(let i=0;i<rows.length;i++)if(rows[i][2]===true&&rows[i][3]!==true)sh.getRange(i+2,4).setValue(true);
+    return {ok:true};
+  });
+}
+
+// Calendar access is confined to the one configured calendar.
+function familyCalendar_(){
+  const cal=CONFIG.CALENDAR_ID?CalendarApp.getCalendarById(CONFIG.CALENDAR_ID):CalendarApp.getDefaultCalendar();
+  if(!cal)throw new Error('Calendar not found. Check its ID and sharing permissions.');
+  return cal;
+}
+function calendarDate_(value){
+  mealDate_(value);
+  if(value<'2000-01-01'||value>'2100-12-31')throw new Error('Select a date from 2000 through 2100.');
+  return value;
+}
+function calendarShift_(date,days){
+  return new Date(mealDate_(date)+days*86400000).toISOString().slice(0,10);
+}
+function calendarLocal_(date,time){
+  mealDate_(date);
+  if(typeof time!=='string'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))throw new Error('Enter a valid time.');
+  const value=date+' '+time, parsed=Utilities.parseDate(value,CONFIG.TIME_ZONE,'yyyy-MM-dd HH:mm');
+  if(Utilities.formatDate(parsed,CONFIG.TIME_ZONE,'yyyy-MM-dd HH:mm')!==value)throw new Error('That local time does not exist. Choose a different time.');
+  return parsed;
+}
+function eventInput_(input){
+  if(!input||typeof input!=='object'||typeof input.allDay!=='boolean')throw new Error('Invalid event.');
+  const title=text_(input.title,160),date=calendarDate_(input.date),endDate=calendarDate_(input.endDate);
+  const location=mealText_(input.location,250),description=mealText_(input.description,1500);
+  if(endDate<date||mealDate_(endDate)-mealDate_(date)>366*86400000)throw new Error('Choose an end date within a year of the start date.');
+  const start=input.allDay?calendarLocal_(date,'12:00'):calendarLocal_(date,input.startTime);
+  const end=input.allDay?calendarLocal_(calendarShift_(endDate,1),'12:00'):calendarLocal_(endDate,input.endTime);
+  if(end<=start)throw new Error('The end must be after the start.');
+  return {title,location,description,allDay:input.allDay,start,end};
+}
+function eventEditable_(event){
+  // Do not modify invitations, recurring series or special event types.
+  try{return event.isOwnedByMe()&&!event.isRecurringEvent()&&event.getGuestList().length===0&&event.getEventType()===CalendarApp.EventType.DEFAULT;}
+  catch(_){return false;}
+}
+function eventDto_(e){
+  const allDay=e.isAllDayEvent(),start=allDay?e.getAllDayStartDate():e.getStartTime(),end=allDay?e.getAllDayEndDate():e.getEndTime();
+  const date=Utilities.formatDate(start,CONFIG.TIME_ZONE,'yyyy-MM-dd');
+  const lastDate=Utilities.formatDate(new Date(end.getTime()-1),CONFIG.TIME_ZONE,'yyyy-MM-dd');
+  const endDate=allDay?lastDate:Utilities.formatDate(end,CONFIG.TIME_ZONE,'yyyy-MM-dd');
+  let location='',description='',revision='';
+  try{location=String(e.getLocation()||'');}catch(_){}
+  try{description=String(e.getDescription()||'');}catch(_){}
+  try{revision=e.getLastUpdated().toISOString();}catch(_){}
+  return {id:e.getId(),title:e.getTitle()||'(Untitled)',date,lastDate,endDate,start:start.toISOString(),end:end.toISOString(),allDay,
+    startTime:allDay?'':Utilities.formatDate(start,CONFIG.TIME_ZONE,'HH:mm'),endTime:allDay?'':Utilities.formatDate(end,CONFIG.TIME_ZONE,'HH:mm'),
+    location,description,editable:!!revision&&eventEditable_(e),revision};
+}
+function getCalendarRange(key,from,to){
+  authorized_(key);calendarDate_(from);calendarDate_(to);
+  if(to<from||mealDate_(to)-mealDate_(from)>41*86400000)throw new Error('Select up to 42 calendar days.');
+  // The one-day buffer covers all-day events on calendars in another timezone.
+  const cal=familyCalendar_(),start=calendarLocal_(calendarShift_(from,-1),'00:00'),end=calendarLocal_(calendarShift_(to,2),'00:00');
+  let skipped=0;const events=[];
+  for(const item of cal.getEvents(start,end)){
+    try{const event=eventDto_(item);if(event.date<=to&&event.lastDate>=from)events.push(event);}
+    catch(_){skipped++;}
+  }
+  events.sort((a,b)=>a.start.localeCompare(b.start));
+  return {from,to,events:events.slice(0,500),truncated:events.length>500,skipped};
+}
+function calendarEventId_(id){
+  if(typeof id!=='string'||!id||id.length>1024||/[\x00-\x1f\x7f]/.test(id))throw new Error('Invalid event ID.');
+  return id;
+}
+function calendarRequestSheet_(p){return optionalTable_(p,'Calendar Requests',['Request ID','Event ID','Created at'],'A:B');}
+function createCalendarEvent(key,requestId,input){
+  const p=authorized_(key);
+  if(!validId_(requestId))throw new Error('Invalid request ID.');
+  const args=eventInput_(input),cal=familyCalendar_(),sh=calendarRequestSheet_(p);
+  return locked_(()=>{
+    const rows=rows_(sh,3),existing=rows.find(r=>String(r[0])===requestId);
+    if(existing){
+      if(!existing[1])throw new Error('A previous save is unconfirmed. Check Google Calendar before creating another event.');
+      const found=cal.getEventById(String(existing[1]));
+      if(!found)throw new Error('This request was already used. Check Google Calendar before creating another event.');
+      return eventDto_(found);
+    }
+    // Persist a pending marker before the external write: a retry cannot
+    // accidentally create another event after a lost response.
+    sh.appendRow([requestId,'',new Date()]);
+    SpreadsheetApp.flush();
+    const options={description:args.description,location:args.location};
+    const event=args.allDay?cal.createAllDayEvent(args.title,args.start,args.end,options):cal.createEvent(args.title,args.start,args.end,options);
+    sh.getRange(sh.getLastRow(),2).setValue(event.getId());
+    return eventDto_(event);
+  });
+}
+function requireEditableEvent_(cal,id,revision){
+  const event=cal.getEventById(calendarEventId_(id));
+  if(!event)throw new Error('Event not found. Refresh the calendar.');
+  if(!eventEditable_(event))throw new Error('This event must be edited in Google Calendar.');
+  if(typeof revision!=='string'||event.getLastUpdated().toISOString()!==revision)throw new Error('This event changed since you opened it. Close and reopen the latest event.');
+  return event;
+}
+function updateCalendarEvent(key,id,revision,input){
+  authorized_(key);const args=eventInput_(input),cal=familyCalendar_();
+  return locked_(()=>{
+    const event=requireEditableEvent_(cal,id,revision);
+    if(args.allDay)event.setAllDayDates(args.start,args.end);else event.setTime(args.start,args.end);
+    event.setTitle(args.title);event.setLocation(args.location);event.setDescription(args.description);
+    return eventDto_(event);
+  });
+}
+function deleteCalendarEvent(key,id,revision){
+  authorized_(key);const cal=familyCalendar_();
+  return locked_(()=>{
+    const event=cal.getEventById(calendarEventId_(id));
+    if(!event)return {ok:true};
+    requireEditableEvent_(cal,id,revision).deleteEvent();
     return {ok:true};
   });
 }
