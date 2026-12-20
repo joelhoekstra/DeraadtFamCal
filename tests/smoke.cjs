@@ -71,10 +71,11 @@ async function run(){
   await page.getByRole('button',{name:'+ Add dinner',exact:true}).click();
   await page.locator('#mealTitle').fill('Chicken tacos');
   await page.locator('#mealIngredients').fill('Chicken\nTortillas');
+  assert.equal(await page.locator('#mealAddToShopping').isChecked(),false);
+  await page.locator('#mealAddToShopping').check();
   await page.locator('#mealSave').click();
   await page.locator('#mealEditDialog').waitFor({state:'hidden'});
-  await page.getByRole('button',{name:'Add ingredients to shopping list'}).click();
-  await page.getByText('Ingredients added to shopping list.').waitFor();
+  await page.getByText('Meal saved and ingredients added to shopping list.').waitFor();
   await page.locator('#plannerShopping').click();
   await page.getByRole('button',{name:'Mark purchased: Chicken'}).click();
   await page.getByRole('button',{name:'Mark needed: Chicken'}).waitFor();
