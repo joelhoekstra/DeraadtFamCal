@@ -3,7 +3,7 @@ const root=path.resolve(__dirname,'..');
 const html=fs.readFileSync(path.join(root,'apps-script/Index.html'),'utf8');
 const js=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const stored=new Map(), elements=new Map();
-const el=id=>{if(!elements.has(id))elements.set(id,{textContent:'',hidden:false,disabled:false});return elements.get(id);};
+const el=id=>{if(!elements.has(id))elements.set(id,{textContent:'',hidden:false,disabled:false,dataset:{}});return elements.get(id);};
 const context=vm.createContext({
   window:{addEventListener(){}},navigator:{onLine:true},
   document:{getElementById:el,querySelectorAll:()=>[]},crypto:crypto.webcrypto,
@@ -72,6 +72,17 @@ new vm.Script(js.replace(/\n  start\(\);\s*$/, '')).runInContext(context);
   await api('clearPurchased','demo');assert.equal((await api('getGroceries','demo')).length,1);
   await api('removeMeal','demo','2026-12-19','dinner');
   assert.equal((await api('getMeals','demo','2026-12-19','2026-12-25')).length,0);
+  // A successful write with an empty readback must not falsely report saved.
+  vm.runInContext("connected=true; key='demo'; rpc=async(name,...args)=>name==='getMeals'?[]:{ok:true}",context);
+  const expected=['2026-12-19','dinner','Stew','','','Carrots\nOnions'];
+  assert.equal(await context.changeMeal('saveMeal',expected),false);
+  assert.match(el('mealEditMessage').textContent,/could not be verified/);
+  vm.runInContext("rpc=demoApi",context);
+  assert.equal(await context.changeMeal('saveMeal',expected),true);
+  assert.equal(el('mealPlannerMessage').textContent,'Meal saved.');
+  assert.equal(context.mealFor('2026-12-19','dinner').ingredients,'Carrots\nOnions');
+  assert.equal(await context.changeMeal('removeMeal',expected.slice(0,2)),true);
+  assert.equal(context.mealFor('2026-12-19','dinner'),undefined);
   const props=new Map();
   const ctx=vm.createContext({PropertiesService:{getScriptProperties:()=>({getProperty:k=>props.get(k)})},
     Utilities:{DigestAlgorithm:{SHA_256:'sha256'},Charset:{UTF_8:'utf8'},base64EncodeWebSafe:bytes=>Buffer.from(bytes).toString('base64url'),computeDigest:(alg,v,enc)=>[...crypto.createHash(alg).update(v,enc).digest()]}});

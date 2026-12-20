@@ -595,6 +595,7 @@
       const b=newEl('button',item?item.title:'+ Add '+label.toLowerCase(),'meal-slot-button'+(item?'':' empty-slot'));b.type='button';b.disabled=!connected||!loaded||mealSaving;
       b.onclick=()=>openMealEditor(mealSelected,slot);main.append(b);
       if(item?.notes)main.append(newEl('p',item.notes,'meal-slot-detail'));
+      if(item&&ingredientsList(item.ingredients).length){const ingredients=newEl('div',undefined,'meal-slot-detail');ingredients.append(newEl('strong','Ingredients'),newEl('p',ingredientsList(item.ingredients).join(' · ')));main.append(ingredients);}
       if(item){
         const tools=newEl('div',undefined,'meal-slot-tools'),link=validRecipe(item.recipe);
         if(link){const a=newEl('a','Open recipe');a.href=link;a.target='_blank';a.rel='noopener noreferrer';tools.append(a);}
@@ -631,6 +632,13 @@
     $('mealRemove').hidden=!item;mealMessage('mealEditMessage');$('mealEditDialog').showModal();
   }
   function setMealBusy(value){mealSaving=value;$('mealSave').disabled=value;$('mealRemove').disabled=value;$('mealEditCancel').disabled=value;if($('mealPlannerDialog').open)renderMealPlanner();}
+  function savedMealMatches(action,args){
+    const item=mealFor(args[0],args[1]);
+    if(action==='removeMeal')return !item;
+    if(!item)return false;
+    const same=(actual,expected)=>{const text=String(expected||'').trim(),value=String(actual||'');return value===text||(/^[=+\-@]/.test(text)&&value==="'"+text);};
+    return same(item.title,args[2])&&same(item.notes,args[3])&&same(item.recipe,args[4])&&same(item.ingredients,args[5]);
+  }
   async function changeMeal(action,args){
     if(mealSaving||!connected)return false;
     setMealBusy(true);const at=generation;mealMessage('mealEditMessage','Saving…');
@@ -639,7 +647,7 @@
       if(at!==generation)return false;
       const ok=await syncMealsWindow(weekStart(args[0]),true);
       if(at!==generation)return false;
-      if(!ok){mealMessage('mealEditMessage','Save sent but not confirmed. Retry or reopen planner.',true);return false;}
+      if(!ok||!savedMealMatches(action,args)){mealMessage('mealEditMessage','The save could not be verified in the meal plan. Your edits are still here; try saving again.',true);return false;}
       mealMessage('mealPlannerMessage',action==='removeMeal'?'Meal removed.':'Meal saved.');
       return true;
     }catch(e){if(at===generation)mealMessage('mealEditMessage','Could not save: '+errorMessage(e),true);return false;}

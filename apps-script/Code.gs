@@ -555,21 +555,48 @@ function mealLink_(value){
   if(s&&!/^https?:\/\/[^\s<>]+$/i.test(s))throw new Error('Use a valid https:// or http:// recipe URL.');
   return s;
 }
+// Sheets may coerce an ISO date into a Date object (or a day serial).
+// Normalize before comparison, using the spreadsheet's actual timezone.
+function mealRowDate_(value,zone){
+  let date='';
+  if(Object.prototype.toString.call(value)==='[object Date]'&&Number.isFinite(value.getTime())){
+    date=Utilities.formatDate(value,zone,'yyyy-MM-dd');
+  }else if(typeof value==='number'&&Number.isFinite(value)&&value>=0&&value<100000){
+    date=new Date(Date.UTC(1899,11,30)+Math.floor(value)*86400000).toISOString().slice(0,10);
+  }else if(typeof value==='string'){
+    date=value.trim().replace(/^'/,'');
+  }
+  try{mealDate_(date);return date;}catch(_){return '';}
+}
+function mealRows_(sh){
+  const zone=sh.getParent().getSpreadsheetTimeZone();
+  return rows_(sh,7).map((r,i)=>({r,row:i+2,date:mealRowDate_(r[0],zone),slot:String(r[1]||'').trim().toLowerCase()}));
+}
 function getMeals(key,from,to){
   const p=authorized_(key), a=mealDate_(from),b=mealDate_(to);
   if(b<a||b-a>30*86400000)throw new Error('Select up to 31 calendar days.');
-  return rows_(mealsSheet_(p),7).filter(r=>r[6]!==true&&r[0]&&r[0]>=from&&r[0]<=to).map(r=>({
-    date:String(r[0]),slot:String(r[1]),title:String(r[2]||''),notes:String(r[3]||''),recipe:String(r[4]||''),ingredients:String(r[5]||'')
-  }));
+  const found=new Map();
+  for(const {r,date,slot} of mealRows_(mealsSheet_(p))){
+    if(r[6]===true||!date||date<from||date>to||!['breakfast','lunch','dinner','snack'].includes(slot))continue;
+    // Older retries may have created duplicate records. Show the last active one.
+    found.set(date+'|'+slot,{date,slot,title:String(r[2]||''),notes:String(r[3]||''),recipe:String(r[4]||''),ingredients:String(r[5]||'')});
+  }
+  return [...found.values()];
 }
 function saveMeal(key,date,slot,title,notes,recipe,ingredients){
   const p=authorized_(key);mealDate_(date);mealSlot_(slot);
   const name=text_(title,120), memo=mealText_(notes,800), link=mealLink_(recipe), items=mealText_(ingredients,1200);
   const sh=mealsSheet_(p);
   return locked_(()=>{
-    const i=rows_(sh,7).findIndex(r=>String(r[0])===date&&String(r[1])===slot);
+    const matches=mealRows_(sh).filter(x=>x.date===date&&x.slot===slot);
+    const existing=matches[matches.length-1];
     const line=[date,slot,safeCell_(name),safeCell_(memo),safeCell_(link),safeCell_(items),false];
-    if(i<0)sh.appendRow(line);else sh.getRange(i+2,1,1,7).setValues([line]);
+    if(!existing)sh.appendRow(line);else{
+      sh.getRange(existing.row,1,1,6).setNumberFormat('@');
+      sh.getRange(existing.row,1,1,7).setValues([line]);
+      // Preserve duplicate rows for recovery but hide them from the active plan.
+      for(const entry of matches.slice(0,-1))if(entry.r[6]!==true)sh.getRange(entry.row,7).setValue(true);
+    }
     return {ok:true};
   });
 }
@@ -577,8 +604,7 @@ function removeMeal(key,date,slot){
   const p=authorized_(key);mealDate_(date);mealSlot_(slot);
   const sh=mealsSheet_(p);
   return locked_(()=>{
-    const i=rows_(sh,7).findIndex(r=>String(r[0])===date&&String(r[1])===slot);
-    if(i>=0)sh.getRange(i+2,7).setValue(true);
+    for(const entry of mealRows_(sh))if(entry.date===date&&entry.slot===slot&&entry.r[6]!==true)sh.getRange(entry.row,7).setValue(true);
     return {ok:true};
   });
 }
