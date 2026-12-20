@@ -132,6 +132,7 @@ new vm.Script(js.replace(/\n  start\(\);\s*$/, '')).runInContext(context);
   // Exercise the frontend mutation path with the local API.
   vm.runInContext("rpc=demoApi; eventEditing={requestId:id(),editable:true}",context);
   assert.equal(await context.commitCalendarEvent(event),true);
+  assert.equal(el('addEvent').disabled,false);
   assert.equal(vm.runInContext('eventEditing.title',context),event.title);
   assert.equal(await context.commitCalendarEvent({...event,title:'Changed'}),true);
   assert.equal(await context.commitCalendarEvent(null,true),true);

@@ -49,6 +49,7 @@ async function run(){
   await page.locator('#eventAllDay').check();
   await page.locator('#eventSave').click();
   await page.getByRole('button',{name:'Open event: Test event'}).waitFor();
+  assert.equal(await page.locator('#addEvent').isEnabled(),true);
   await page.getByRole('button',{name:'Open event: Test event'}).click();
   await page.locator('#eventTitle').fill('Edited event');
   await page.locator('#eventSave').click();

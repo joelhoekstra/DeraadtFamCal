@@ -517,6 +517,7 @@
     eventSaving=value;const readonly=eventEditing?.editable===false;
     for(const field of eventFields)$(field).disabled=value||readonly;
     $('eventSave').disabled=value;$('eventDelete').disabled=value;$('eventCancel').disabled=value;
+    const period=currentPeriod();$('addEvent').disabled=!connected||value||calState?.from!==period.from||calState?.to!==period.to;
   }
   function openEvent(event=null){
     if(!connected||eventSaving)return;
