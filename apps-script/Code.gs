@@ -520,3 +520,115 @@ function parseForecast_(raw,city) {
   if(!days.length) throw new Error('No usable forecast days received.');
   return {city,days,updatedAt:new Date().toISOString(),stale:false,error:''};
 }
+
+// The meal planner and grocery checklist are separate, optional tables.
+// Existing profiles, chores, notes and photos are never modified.
+function optionalTable_(p,name,headers,textRange) {
+  const ss=sheets_(p).ss;
+  const existing=ss.getSheetByName(name);
+  if(existing)return existing;
+  return locked_(()=>{
+    const found=ss.getSheetByName(name);if(found)return found;
+    const sh=ss.insertSheet(name);
+    sh.getRange(textRange).setNumberFormat('@');
+    sh.appendRow(headers);sh.setFrozenRows(1);
+    return sh;
+  });
+}
+function mealsSheet_(p){return optionalTable_(p,'Meals',['Date','Meal','Name','Notes','Recipe URL','Ingredients','Archived'],'A:F');}
+function groceriesSheet_(p){return optionalTable_(p,'Groceries',['ID','Item','Purchased','Archived'],'A:B');}
+function mealDate_(date){
+  if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date))throw new Error('Select a valid date.');
+  const t=new Date(date+'T00:00:00Z');
+  if(!Number.isFinite(t.getTime())||t.toISOString().slice(0,10)!==date)throw new Error('Select a valid date.');
+  return t.getTime();
+}
+function mealSlot_(slot){if(!['breakfast','lunch','dinner','snack'].includes(slot))throw new Error('Select a meal.');return slot;}
+function mealText_(value,max){
+  const s=typeof value==='string'?value.trim():'';
+  if(s.length>max||/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(s))throw new Error('Text is too long or invalid.');
+  return s;
+}
+function mealLink_(value){
+  const s=mealText_(value,1000);
+  // Only a normal web link is stored; the server does not open it.
+  if(s&&!/^https?:\/\/[^\s<>]+$/i.test(s))throw new Error('Use a valid https:// or http:// recipe URL.');
+  return s;
+}
+function getMeals(key,from,to){
+  const p=authorized_(key), a=mealDate_(from),b=mealDate_(to);
+  if(b<a||b-a>30*86400000)throw new Error('Select up to 31 calendar days.');
+  return rows_(mealsSheet_(p),7).filter(r=>r[6]!==true&&r[0]&&r[0]>=from&&r[0]<=to).map(r=>({
+    date:String(r[0]),slot:String(r[1]),title:String(r[2]||''),notes:String(r[3]||''),recipe:String(r[4]||''),ingredients:String(r[5]||'')
+  }));
+}
+function saveMeal(key,date,slot,title,notes,recipe,ingredients){
+  const p=authorized_(key);mealDate_(date);mealSlot_(slot);
+  const name=text_(title,120), memo=mealText_(notes,800), link=mealLink_(recipe), items=mealText_(ingredients,1200);
+  const sh=mealsSheet_(p);
+  return locked_(()=>{
+    const i=rows_(sh,7).findIndex(r=>String(r[0])===date&&String(r[1])===slot);
+    const line=[date,slot,safeCell_(name),safeCell_(memo),safeCell_(link),safeCell_(items),false];
+    if(i<0)sh.appendRow(line);else sh.getRange(i+2,1,1,7).setValues([line]);
+    return {ok:true};
+  });
+}
+function removeMeal(key,date,slot){
+  const p=authorized_(key);mealDate_(date);mealSlot_(slot);
+  const sh=mealsSheet_(p);
+  return locked_(()=>{
+    const i=rows_(sh,7).findIndex(r=>String(r[0])===date&&String(r[1])===slot);
+    if(i>=0)sh.getRange(i+2,7).setValue(true);
+    return {ok:true};
+  });
+}
+function getGroceries(key){
+  const p=authorized_(key);
+  return rows_(groceriesSheet_(p),4).filter(r=>r[0]&&r[3]!==true).map(r=>({id:String(r[0]),title:String(r[1]||''),done:r[2]===true}));
+}
+function addGroceries(key,items){
+  const p=authorized_(key);
+  if(!Array.isArray(items)||!items.length||items.length>30)throw new Error('Add 1–30 grocery items at a time.');
+  const names=[...new Map(items.map(t=>{const n=text_(t,100);return [n.toLocaleLowerCase(),n];})).values()];
+  const sh=groceriesSheet_(p);
+  return locked_(()=>{
+    const rows=rows_(sh,4),active=rows.map((r,i)=>({r,i})).filter(x=>x.r[0]&&x.r[3]!==true), additions=[],reopen=[];
+    for(const title of names){
+      const existing=active.find(x=>String(x.r[1]).trim().toLocaleLowerCase()===title.toLocaleLowerCase());
+      if(existing){if(existing.r[2]===true)reopen.push(existing.i+2);continue;}
+      additions.push([Utilities.getUuid(),safeCell_(title),false,false]);
+    }
+    if(active.length+additions.length>150)throw new Error('Shopping list is full. Clear purchased or remove items first.');
+    for(const row of reopen)sh.getRange(row,3).setValue(false);
+    if(additions.length)sh.getRange(sh.getLastRow()+1,1,additions.length,4).setValues(additions);
+    return {ok:true,added:additions.length,reopened:reopen.length};
+  });
+}
+function setGroceryDone(key,id,done){
+  const p=authorized_(key);
+  if(!validId_(id)||typeof done!=='boolean')throw new Error('Invalid grocery item.');
+  const sh=groceriesSheet_(p);
+  return locked_(()=>{
+    const i=rows_(sh,4).findIndex(r=>String(r[0])===id&&r[3]!==true);
+    if(i<0)throw new Error('Item not found.');
+    sh.getRange(i+2,3).setValue(done);return {ok:true};
+  });
+}
+function archiveGrocery(key,id){
+  const p=authorized_(key);
+  if(!validId_(id))throw new Error('Invalid grocery item.');
+  const sh=groceriesSheet_(p);
+  return locked_(()=>{
+    const i=rows_(sh,4).findIndex(r=>String(r[0])===id);
+    if(i>=0)sh.getRange(i+2,4).setValue(true);
+    return {ok:true};
+  });
+}
+function clearPurchased(key){
+  const p=authorized_(key),sh=groceriesSheet_(p);
+  return locked_(()=>{
+    const rows=rows_(sh,4);
+    for(let i=0;i<rows.length;i++)if(rows[i][2]===true&&rows[i][3]!==true)sh.getRange(i+2,4).setValue(true);
+    return {ok:true};
+  });
+}

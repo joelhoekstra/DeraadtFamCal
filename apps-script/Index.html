@@ -28,6 +28,9 @@
     button.weather{background:transparent;border:1px solid transparent;padding:8px 12px;font-weight:400;text-align:right;min-width:0;flex-shrink:1;max-width:48%}button.weather:hover,button.weather:focus-visible{background:#ffffff80;border-color:var(--line)}.forecast-link{color:var(--accent);font-size:.76rem;font-weight:650;margin-top:6px;display:block}.forecast-dialog{width:min(930px,calc(100% - 24px));max-height:calc(100vh - 24px);overflow:auto;padding:clamp(16px,3vw,30px)}.forecast-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.forecast-top h2{margin:0;letter-spacing:-.035em}.forecast-top .sub{margin-top:4px}.forecast-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}.forecast-toolbar button{min-height:40px;padding:7px 11px;font-size:.82rem}.forecast-status{font-size:.82rem;color:var(--muted);line-height:1.4;flex:1 1 160px}.forecast-status[data-kind=warn]{color:var(--amber)}.forecast-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.forecast-day{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-height:140px;text-align:left;min-width:0;padding:14px;background:#f8f9f6;border-color:var(--line)}.forecast-day:hover,.forecast-day:focus-visible{border-color:var(--accent);background:var(--light)}.forecast-day .day-label{font-size:.84rem;font-weight:700}.forecast-icon{font-size:2rem;line-height:1.2}.forecast-condition{font-size:.83rem;color:var(--muted);line-height:1.25;font-weight:500;overflow-wrap:anywhere}.forecast-temps{font-size:1.14rem;font-weight:700;white-space:nowrap}.forecast-low{font-size:.88em;color:var(--muted);font-weight:500}.forecast-chance{font-size:.78rem;color:#426b83;font-weight:600}.forecast-source{font-size:.75rem!important;margin:18px 0 0;color:var(--muted);line-height:1.5}.forecast-source a{color:var(--accent)}.forecast-detail-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 16px}.forecast-detail-top button{font-size:.86rem;padding:8px 12px;min-height:44px}.forecast-nav{display:flex;gap:8px}.forecast-summary{display:flex;align-items:center;gap:15px;padding:16px 18px;background:var(--light);border-radius:16px;margin-bottom:12px}.forecast-summary .forecast-icon{font-size:3rem}.forecast-summary h3{margin:0 0 6px;font-size:1.2rem}.forecast-summary .forecast-temps{font-size:1.8rem}.forecast-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 22px}.forecast-stat{background:#f8f9f6;border-radius:10px;padding:12px;border:1px solid var(--line)}.forecast-stat span{display:block;color:var(--muted);font-size:.75rem;margin-bottom:5px}.forecast-stat strong{font-size:1rem;overflow-wrap:anywhere}.forecast-hour-heading{margin:0 0 10px;font-size:1.1rem}.forecast-hour{display:grid;grid-template-columns:70px minmax(65px,1fr) minmax(55px,.8fr) minmax(70px,1fr);align-items:center;gap:8px;padding:11px 3px;border-bottom:1px solid var(--line);font-size:.87rem}.forecast-hour:last-child{border:0}.forecast-hour>div{min-width:0;overflow-wrap:anywhere}.forecast-hour .sub{display:block;line-height:1.3;font-size:.74rem}.forecast-hour .hour-icon{font-size:1.25rem;margin-right:4px}.forecast-hour.header-row{font-size:.73rem;font-weight:650;color:var(--muted);padding-top:3px}
     @media(max-width:650px){.forecast-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.forecast-day{padding:10px;min-height:128px}.forecast-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:425px){button.weather{max-width:48%;padding:5px}.forecast-dialog{padding:15px}.forecast-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.forecast-day{min-height:118px}.forecast-hour{grid-template-columns:52px minmax(54px,1fr) minmax(48px,.75fr) minmax(68px,.9fr);gap:5px}.forecast-hour .hour-icon{display:block}.forecast-nav button{padding:8px}.forecast-detail-top{gap:8px}.forecast-summary{padding:12px;gap:10px}}
+    .meal-summary{display:grid;gap:6px}.meal-summary-row{display:grid;grid-template-columns:100px minmax(0,1fr);gap:10px;text-align:left;align-items:center;min-height:45px;background:#f8f9f6;border:0;border-radius:10px;padding:10px 12px}.meal-summary-row .sub{font-size:.8rem;font-weight:650}.meal-summary-row strong{overflow-wrap:anywhere;line-height:1.35;font-size:.95rem}.meal-card .heading{margin-bottom:10px}.meal-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.meal-card .empty{padding:6px 0;margin:0}.meal-card .heading h2{white-space:normal}.quiet-footer button{font-size:.8rem;font-weight:600;border-color:transparent;background:transparent;min-height:40px;padding:5px 9px}.quiet-footer{padding-top:14px}.quiet-footer .sub{font-size:.72rem}.settings-dialog{max-width:450px}.settings-actions{display:grid;gap:10px;margin:15px 0}.settings-actions button{text-align:left}
+    .meal-dialog{width:min(830px,calc(100% - 24px));max-height:calc(100vh - 24px);overflow:auto;padding:clamp(15px,3vw,28px)}.meal-dialog-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.meal-dialog-top h2{margin:0}.meal-week-controls{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:16px 0 10px}.meal-week-controls button{font-size:.85rem;min-height:42px;padding:8px 11px}.meal-week-controls input{min-height:42px;width:140px;flex:1;max-width:190px;font-size:.85rem;padding:8px}.meal-week{margin-bottom:16px}.meal-week .day{min-height:64px}.meal-week-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;font-size:.9rem;color:var(--muted)}.meal-slot{padding:13px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:95px minmax(0,1fr);gap:10px;align-items:start}.meal-slot:last-child{border:0}.meal-slot-label{font-size:.8rem;color:var(--muted);font-weight:700;padding-top:10px}.meal-slot-main{min-width:0}.meal-slot-button{border:1px solid var(--line);border-radius:10px;text-align:left;width:100%;padding:11px;background:#f8f9f6;min-height:47px;font-weight:650;overflow-wrap:anywhere}.meal-slot-button.empty-slot{border-style:dashed;background:white;font-weight:500;color:var(--muted)}.meal-slot-detail{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;margin:6px 0;color:var(--muted)}.meal-slot-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:.82rem}.meal-slot-tools a{color:var(--accent);font-weight:600}.meal-slot-tools button{font-size:.8rem;padding:6px 9px;min-height:39px}.meal-message{font-size:.83rem;min-height:1.2em;color:var(--muted);margin:10px 0;white-space:pre-wrap}.meal-message[data-kind=warn]{color:var(--danger)}.meal-edit-row{margin-top:8px}.meal-edit-row label{margin:12px 0 6px}.meal-edit-row textarea{min-height:75px}.grocery-form{display:flex;align-items:stretch;gap:8px;margin:16px 0}.grocery-form textarea{min-height:52px;max-height:130px;flex:1}.grocery-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.grocery-row>span{flex:1;overflow-wrap:anywhere}.grocery-row.done>span{text-decoration:line-through;color:var(--muted)}.grocery-remove{min-width:40px;min-height:40px;padding:5px;background:transparent;border-color:transparent;color:var(--muted)}.grocery-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:15px;flex-wrap:wrap}
+    @media(max-width:540px){.meal-summary-row{grid-template-columns:77px minmax(0,1fr);gap:8px;padding:9px}.meal-slot{grid-template-columns:76px minmax(0,1fr);gap:8px}.meal-card .heading{align-items:flex-start}.meal-actions button{font-size:.75rem;padding:6px 8px}.meal-dialog .day{min-height:60px}.meal-week-controls input{max-width:155px}.meal-dialog-top button{min-height:42px}}
   </style>
 </head>
 <body>
@@ -53,9 +56,10 @@
       <section class="card">
         <div class="heading"><h2>Calendar</h2><span id="range"></span></div>
         <div id="days" class="days" aria-label="Choose a day"></div>
-        <div class="heading"><h2 id="agendaHeading">Today</h2><span id="calendarName"></span></div>
+        <div class="heading"><h2 id="agendaHeading">Today</h2></div>
         <div id="events"></div>
       </section>
+      <section class="card meal-card"><div class="heading"><h2 id="mealSummaryHeading">Today's meals</h2><div class="meal-actions"><button id="planMeals" type="button">Plan meals</button><button id="shoppingButton" type="button">Shopping list</button></div></div><div id="mealSummary" class="meal-summary"></div></section>
       <section class="card">
         <div class="heading"><h2 id="choreHeading">Chores</h2><span id="progress"></span></div>
         <div id="chores"></div>
@@ -67,8 +71,28 @@
       </section>
     </div>
     <section class="card notes-card"><div class="heading"><h2>Sticky notes</h2><button id="addNote">+ Add note</button></div><div id="notes" class="notes-grid"></div></section>
-    <footer class="footer"><span id="saved"></span><div><button id="editProfile">Edit household</button> <button id="logout">Disconnect</button></div></footer>
+    <footer class="footer quiet-footer"><span id="saved" class="sub"></span><button id="settingsButton" type="button">Settings</button></footer>
   </main>
+  <dialog id="settingsDialog" class="settings-dialog"><div class="meal-dialog-top"><h2>Settings</h2><button id="settingsClose" type="button">Done</button></div><div class="settings-actions"><button id="editProfile" type="button">Edit household</button><button id="settingsRefresh" type="button">Refresh calendar</button><button id="logout" type="button">Disconnect this device</button></div></dialog>
+  <dialog id="mealPlannerDialog" class="meal-dialog">
+    <div class="meal-dialog-top"><h2>Meal planner</h2><button id="mealPlannerClose" type="button">Done</button></div>
+    <div class="meal-week-controls"><button id="mealWeekPrev" type="button" aria-label="Previous week">‹ Week</button><button id="mealWeekNext" type="button" aria-label="Next week">Week ›</button><button id="mealToday" type="button">Today</button><input id="mealDatePicker" class="field" type="date" aria-label="Jump to date" min="2000-01-01" max="2100-12-31"></div>
+    <div id="mealWeekLabel" class="meal-week-heading"></div><div id="mealWeekDays" class="days meal-week" aria-label="Choose a date"></div>
+    <div class="heading"><h2 id="mealPlannerDate">Today</h2><button id="plannerShopping" type="button">Shopping list</button></div>
+    <div id="mealPlannerMessage" class="meal-message" role="status"></div><div id="mealSlots"></div>
+  </dialog>
+  <dialog id="mealEditDialog">
+    <div class="meal-dialog-top"><h2 id="mealEditHeading">Add meal</h2><button type="button" id="mealEditCancel">Cancel</button></div>
+    <form id="mealEditForm">
+      <div class="meal-edit-row"><label for="mealTitle">Meal</label><input id="mealTitle" class="field" maxlength="120" required placeholder="e.g. Chicken tacos"><label for="mealRecipe">Recipe link (optional)</label><input id="mealRecipe" class="field" type="url" maxlength="1000" placeholder="https://…"><label for="mealNotes">Notes (optional)</label><textarea id="mealNotes" class="field" rows="2" maxlength="800" placeholder="Preparation or reminders"></textarea><label for="mealIngredients">Ingredients (optional)</label><textarea id="mealIngredients" class="field" rows="3" maxlength="1200" placeholder="One item per line"></textarea></div>
+      <div id="mealEditMessage" class="meal-message" role="alert"></div><div class="actions"><button id="mealSave" class="primary" type="submit">Save meal</button><button id="mealRemove" class="danger" type="button" hidden>Remove meal</button></div>
+    </form>
+  </dialog>
+  <dialog id="groceryDialog" class="meal-dialog">
+    <div class="meal-dialog-top"><h2>Shopping list</h2><button id="groceryClose" type="button">Done</button></div>
+    <form id="groceryForm" class="grocery-form"><textarea id="groceryInput" class="field" rows="2" maxlength="1500" aria-label="Grocery items" placeholder="Add items, one per line" required></textarea><button id="groceryAdd" class="primary" type="submit">Add</button></form>
+    <div id="groceryMessage" class="meal-message" role="status"></div><div id="groceryList"></div><div class="grocery-bottom"><span id="groceryCount" class="sub"></span><button id="groceryClear" type="button">Clear purchased</button></div>
+  </dialog>
   <dialog id="profileDialog">
     <h2 id="profileHeading">Family profile</h2>
     <form id="profileForm">
@@ -122,6 +146,10 @@
   const memberPhotos=new Map();
   let selectedMember='', editingMember=null, editingNote=null, weatherState=null,weatherBusy=false,weatherRequested=false;
   let forecastState=null,forecastBusy=false,forecastSelected='',forecastRequest=0;
+  const mealSlots=[['breakfast','Breakfast'],['lunch','Lunch'],['dinner','Dinner'],['snack','Snack']];
+  const mealCache=new Map(),mealPending=new Map(),mealDateVersions=new Map();let mealRequestSeq=0,mealSelected='',mealWeek='',mealEditing=null,mealSaving=false,mealMessageError=false;
+  let groceries=[],groceryReady=false,groceryBusy=false,groceryPending=null;
+  const demoMealKey='family-calendar-meals-demo-v1';
   const zone = 'America/Toronto';
   const slidePrefsKey='family-calendar-slideshow-device-v1', demoGalleryKey='family-calendar-slideshow-demo-v1';
   const galleryLimit=100, galleryPageSize=12;
@@ -150,7 +178,7 @@
         .withFailureHandler(e=>{clearTimeout(timer);reject(new Error(e.message||String(e)))})[name](...args);
     });
   }
-  function status(message,kind='ok'){ $('statusText').textContent=message; $('status').dataset.kind=kind; }
+  function status(message,kind='ok'){ $('statusText').textContent=message; $('status').dataset.kind=kind; $('status').hidden=live&&kind==='ok'; }
   function errorMessage(e){ return e && e.message ? e.message : 'Something went wrong.'; }
   function isDenied(e){ return errorMessage(e).includes('ACCESS_DENIED'); }
   function fmt(d,opts){return new Intl.DateTimeFormat('en-CA',{...opts,timeZone:zone}).format(d);}
@@ -192,7 +220,7 @@
     $('weatherTemp').textContent=w&&Number.isFinite(w.temp)?w.temp+'°C':'—';
     $('weatherCondition').textContent=w?.condition||'Loading weather…';
     $('slideWeather').textContent=w&&Number.isFinite(w.temp)?w.temp+'°C · '+(w.condition||''):'';
-    $('weatherUpdated').textContent=!live?'Sample weather · demo':w?.observedAt?(w.stale?'Last available ':'Updated ')+fmt(new Date(w.observedAt),{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+    $('weatherUpdated').textContent=!live?'Sample weather · demo':w?.stale&&w?.observedAt?'Last available '+fmt(new Date(w.observedAt),{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
   }
   async function updateWeather(){
     if(weatherBusy||!connected)return;
@@ -334,7 +362,7 @@
     }
     $('range').textContent=fmt(allDays[0],{month:'short',day:'numeric'})+' – '+fmt(allDays[6],{month:'short',day:'numeric'});
     $('agendaHeading').textContent=selected===today?'Today':fmt(dayAt(selected),{weekday:'long',day:'numeric',month:'short'});
-    $('calendarName').textContent=data.calendarName||'';
+    renderMealSummary();
     const box=$('events');box.replaceChildren();
     if(data.calendarError)box.append(newEl('p',data.calendarError,'error'));
     else {
@@ -381,7 +409,7 @@
       if(!connected)lastActivity=Date.now();connected=true;
       $('gate').hidden=true;$('app').hidden=false;
       status(live?(data.calendarError||data.photoError?'Connected · check calendar/photo status':'Connected · Google data'):'Demo mode · no Google data',data.calendarError||data.photoError?'warn':'ok');
-      render();if(!weatherRequested)updateWeather();if(!galleryReady&&!gallerySyncing)syncGallery();return true;
+      render();if(!weatherRequested)updateWeather();if(!galleryReady&&!gallerySyncing)syncGallery();syncMealsWindow(dateKey(new Date()));if($('mealPlannerDialog').open)syncMealsWindow(mealWeek);if($('groceryDialog').open)syncGroceries();return true;
     }catch(e){
       if(at!==generation)return false;
       connected=false;
@@ -458,7 +486,7 @@
     $('profileDialog').close();selectedPhoto=null;
   };
   function disconnect(message='Enter the access key to reconnect.'){
-    generation++;closeForecast();forecastRequest++;forecastBusy=false;forecastState=null;forecastSelected='';$('forecastRefresh').disabled=false;stopSlideshow();clearGallery();connected=false;key='';data=null;photoCache=null;photoCacheId='';pendingChore=null;memberPhotos.clear();selectedMember='';weatherState=null;weatherRequested=false;removeStorage(storageKey);if($('noteDialog').open)$('noteDialog').close();
+    generation++;clearMealState();if($('settingsDialog').open)$('settingsDialog').close();closeForecast();forecastRequest++;forecastBusy=false;forecastState=null;forecastSelected='';$('forecastRefresh').disabled=false;stopSlideshow();clearGallery();connected=false;key='';data=null;photoCache=null;photoCacheId='';pendingChore=null;memberPhotos.clear();selectedMember='';weatherState=null;weatherRequested=false;removeStorage(storageKey);if($('noteDialog').open)$('noteDialog').close();
     if($('profileDialog').open)$('profileDialog').close();
     $('app').hidden=true;$('gate').hidden=false;$('gateMessage').textContent=message;
     $('key').value='';$('loginError').textContent='';$('login').hidden=!live||!frameReady;
@@ -499,6 +527,193 @@
     }catch(e){$('gateMessage').textContent=errorMessage(e);$('retryGate').hidden=false;}
   }
   $('retryGate').onclick=start;
+  $('settingsButton').onclick=()=>$('settingsDialog').showModal();
+  $('settingsClose').onclick=()=>$('settingsDialog').close();
+  $('settingsRefresh').onclick=()=>{$('settingsDialog').close();if(!busy)refresh(true).then(ok=>{if(ok)updateWeather();});};
+
+  // Shared daily meal plans, with independent weekly fetches.
+  function mealDateLabel(d){return d===dateKey(new Date())?'Today':fmt(dayAt(d),{weekday:'long',month:'short',day:'numeric'});}
+  function weekStart(d){const day=dayAt(d);return dateKey(dayAt(d,-((day.getUTCDay()+6)%7)));}
+  function mealLabel(slot){return mealSlots.find(x=>x[0]===slot)?.[1]||'Meal';}
+  function mealMessage(id,message='',warn=false){$(id).textContent=message;$(id).dataset.kind=warn?'warn':'ok';}
+  function mealFor(d,slot){return (mealCache.get(d)||[]).find(m=>m.slot===slot);}
+  function renderMealSummary(){
+    if(!selected)return;
+    $('mealSummaryHeading').textContent=selected===dateKey(new Date())?"Today's meals":fmt(dayAt(selected),{weekday:'short',month:'short',day:'numeric'})+' meals';
+    const box=$('mealSummary');box.replaceChildren();
+    const list=mealCache.get(selected);
+    if(!list){box.append(newEl('p',mealMessageError?'Meals unavailable · open planner to retry.':'Loading meals…','empty'));return;}
+    const entries=mealSlots.map(([slot,label])=>({label,item:mealFor(selected,slot)})).filter(x=>x.item);
+    if(!entries.length){box.append(newEl('p','No meals planned.','empty'));return;}
+    for(const {label,item} of entries){const b=newEl('button',undefined,'meal-summary-row');b.type='button';b.append(newEl('span',label,'sub'),newEl('strong',item.title));b.onclick=()=>openMealPlanner(selected,item.slot);box.append(b);}
+  }
+  async function syncMealsWindow(start,force=false){
+    if(!start||!connected)return false;
+    const at=generation;
+    if(mealPending.has(start)){const pending=mealPending.get(start);if(!force)return pending;await pending;if(!connected||at!==generation)return false;}
+    const request=++mealRequestSeq,end=dateKey(dayAt(start,6));
+    const work=(async()=>{
+      try{
+        const list=await rpc('getMeals',key,start,end);
+        if(at!==generation)return false;
+        if(!Array.isArray(list))throw new Error('Meal planner unavailable.');
+        for(let i=0;i<7;i++){const d=dateKey(dayAt(start,i));if((mealDateVersions.get(d)||0)<=request){mealCache.set(d,list.filter(m=>m.date===d));mealDateVersions.set(d,request);}}
+        mealMessageError=false;
+        if(data)renderMealSummary();if($('mealPlannerDialog').open&&!mealSaving)renderMealPlanner();
+        return true;
+      }catch(e){
+        if(at!==generation)return false;mealMessageError=true;if(data)renderMealSummary();
+        if($('mealPlannerDialog').open&&mealWeek===start)mealMessage('mealPlannerMessage','Meals could not sync. Reopen the planner to retry.',true);
+        return false;
+      }
+    })();
+    mealPending.set(start,work);try{return await work;}finally{if(mealPending.get(start)===work)mealPending.delete(start);}
+  }
+  function validRecipe(link){try{const u=new URL(link);return ['https:','http:'].includes(u.protocol)?u.href:'';}catch(_){return '';}}
+  function ingredientsList(raw){return String(raw||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);}
+  function renderMealPlanner(){
+    if(!mealSelected||!mealWeek)return;
+    const today=dateKey(new Date()),weekEnd=dateKey(dayAt(mealWeek,6));
+    $('mealWeekLabel').textContent=fmt(dayAt(mealWeek),{month:'short',day:'numeric'})+' – '+fmt(dayAt(weekEnd),{month:'short',day:'numeric'});
+    $('mealDatePicker').value=mealSelected;
+    $('mealPlannerDate').textContent=mealDateLabel(mealSelected);
+    const strip=$('mealWeekDays');strip.replaceChildren();
+    for(let i=0;i<7;i++){
+      const day=dayAt(mealWeek,i),d=dateKey(day), b=newEl('button',undefined,'day');
+      b.type='button';b.setAttribute('aria-label',fmt(day,{weekday:'long',month:'long',day:'numeric'}));b.setAttribute('aria-pressed',String(d===mealSelected));
+      if(d===mealSelected)b.classList.add('selected');
+      if((mealCache.get(d)||[]).length)b.classList.add('has');
+      b.append(newEl('span',fmt(day,{weekday:'short'})),newEl('span',fmt(day,{day:'numeric'}),'n'),newEl('span',undefined,'dot'));
+      b.onclick=()=>chooseMealDate(d);strip.append(b);
+    }
+    const box=$('mealSlots');box.replaceChildren();
+    const loaded=mealCache.has(mealSelected);
+    if(!loaded)box.append(newEl('p',mealMessageError?'Meals could not be loaded.':'Loading meal plan…','empty'));
+    for(const [slot,label] of mealSlots){
+      const item=mealFor(mealSelected,slot);
+      const row=newEl('div',undefined,'meal-slot'),main=newEl('div',undefined,'meal-slot-main');
+      const b=newEl('button',item?item.title:'+ Add '+label.toLowerCase(),'meal-slot-button'+(item?'':' empty-slot'));b.type='button';b.disabled=!connected||!loaded||mealSaving;
+      b.onclick=()=>openMealEditor(mealSelected,slot);main.append(b);
+      if(item?.notes)main.append(newEl('p',item.notes,'meal-slot-detail'));
+      if(item){
+        const tools=newEl('div',undefined,'meal-slot-tools'),link=validRecipe(item.recipe);
+        if(link){const a=newEl('a','Open recipe');a.href=link;a.target='_blank';a.rel='noopener noreferrer';tools.append(a);}
+        if(ingredientsList(item.ingredients).length){const btn=newEl('button','Add ingredients to shopping list');btn.type='button';btn.disabled=groceryBusy||!connected;btn.onclick=()=>addMealIngredients(item);tools.append(btn);}
+        if(tools.childElementCount)main.append(tools);
+      }
+      row.append(newEl('span',label,'meal-slot-label'),main);box.append(row);
+    }
+  }
+  function chooseMealDate(date,load=true){
+    if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date)||date<'2000-01-01'||date>'2100-12-31')return;
+    mealSelected=date;mealWeek=weekStart(date);mealMessage('mealPlannerMessage');renderMealPlanner();
+    if(load)syncMealsWindow(mealWeek);
+  }
+  async function openMealPlanner(date=selected,slot=''){
+    if(!connected)return;
+    $('mealPlannerDialog').showModal();chooseMealDate(date,false);
+    const start=mealWeek;const ok=await syncMealsWindow(start);
+    if($('mealPlannerDialog').open&&ok){renderMealPlanner();if(slot&&mealSelected===date)openMealEditor(date,slot);}
+  }
+  $('planMeals').onclick=()=>openMealPlanner(selected);
+  $('mealPlannerClose').onclick=()=>$('mealPlannerDialog').close();
+  $('mealPlannerDialog').onclose=()=>{lastActivity=Date.now();};
+  $('mealWeekPrev').onclick=()=>chooseMealDate(dateKey(dayAt(mealSelected,-7)));
+  $('mealWeekNext').onclick=()=>chooseMealDate(dateKey(dayAt(mealSelected,7)));
+  $('mealToday').onclick=()=>chooseMealDate(dateKey(new Date()));
+  $('mealDatePicker').onchange=()=>{const d=$('mealDatePicker').value;if(d)chooseMealDate(d);};
+  function openMealEditor(date,slot){
+    if(mealSaving||!connected||!mealCache.has(date))return;
+    const item=mealFor(date,slot);
+    mealEditing={date,slot,exists:!!item};
+    $('mealEditHeading').textContent=mealLabel(slot)+' · '+mealDateLabel(date);
+    $('mealTitle').value=item?.title||'';$('mealRecipe').value=item?.recipe||'';$('mealNotes').value=item?.notes||'';$('mealIngredients').value=item?.ingredients||'';
+    $('mealRemove').hidden=!item;mealMessage('mealEditMessage');$('mealEditDialog').showModal();
+  }
+  function setMealBusy(value){mealSaving=value;$('mealSave').disabled=value;$('mealRemove').disabled=value;$('mealEditCancel').disabled=value;if($('mealPlannerDialog').open)renderMealPlanner();}
+  async function changeMeal(action,args){
+    if(mealSaving||!connected)return false;
+    setMealBusy(true);const at=generation;mealMessage('mealEditMessage','Saving…');
+    try{
+      await rpc(action,key,...args);
+      if(at!==generation)return false;
+      const ok=await syncMealsWindow(weekStart(args[0]),true);
+      if(at!==generation)return false;
+      if(!ok){mealMessage('mealEditMessage','Save sent but not confirmed. Retry or reopen planner.',true);return false;}
+      mealMessage('mealPlannerMessage',action==='removeMeal'?'Meal removed.':'Meal saved.');
+      return true;
+    }catch(e){if(at===generation)mealMessage('mealEditMessage','Could not save: '+errorMessage(e),true);return false;}
+    finally{if(at===generation)setMealBusy(false);}
+  }
+  $('mealEditCancel').onclick=()=>{if(!mealSaving)$('mealEditDialog').close();};
+  $('mealEditDialog').oncancel=e=>{if(mealSaving)e.preventDefault();};
+  $('mealEditForm').onsubmit=async e=>{
+    e.preventDefault();if(!mealEditing||mealSaving)return;
+    const title=$('mealTitle').value.trim(),recipe=$('mealRecipe').value.trim();
+    if(!title)return;if(recipe&&!validRecipe(recipe)){mealMessage('mealEditMessage','Enter a valid web recipe link.',true);return;}
+    if(await changeMeal('saveMeal',[mealEditing.date,mealEditing.slot,title,$('mealNotes').value,recipe,$('mealIngredients').value]))$('mealEditDialog').close();
+  };
+  $('mealRemove').onclick=async()=>{if(mealEditing&&confirm('Remove this planned meal?')&&await changeMeal('removeMeal',[mealEditing.date,mealEditing.slot]))$('mealEditDialog').close();};
+  // Shopping list is shared on all devices; each ingredient is added explicitly.
+  function renderGroceries(){
+    const box=$('groceryList');box.replaceChildren();
+    if(!groceryReady)box.append(newEl('p','Loading shopping list…','empty'));
+    else if(!groceries.length)box.append(newEl('p','Shopping list is empty.','empty'));
+    for(const item of [...groceries].sort((a,b)=>Number(a.done)-Number(b.done))){
+      const row=newEl('div',undefined,'grocery-row'+(item.done?' done':'')),check=newEl('button','✓','check');
+      check.type='button';check.setAttribute('aria-label',(item.done?'Mark needed: ':'Mark purchased: ')+item.title);check.setAttribute('aria-pressed',String(item.done));check.disabled=groceryBusy||!connected;
+      check.onclick=()=>changeGrocery('setGroceryDone',[item.id,!item.done]);
+      const rm=newEl('button','×','grocery-remove');rm.type='button';rm.setAttribute('aria-label','Remove '+item.title);rm.disabled=groceryBusy||!connected;rm.onclick=()=>changeGrocery('archiveGrocery',[item.id]);
+      row.append(check,newEl('span',item.title),rm);box.append(row);
+    }
+    $('groceryCount').textContent=groceries.filter(i=>!i.done).length+' items needed';
+    $('groceryClear').disabled=groceryBusy||!connected||!groceries.some(i=>i.done);$('groceryAdd').disabled=groceryBusy||!connected;
+  }
+  async function syncGroceries(force=false){
+    if(!connected)return false;
+    const at=generation;
+    if(groceryPending){if(!force)return groceryPending;await groceryPending;if(!connected||at!==generation)return false;}
+    const work=(async()=>{
+      try{const list=await rpc('getGroceries',key);if(at!==generation)return false;if(!Array.isArray(list))throw new Error('Shopping list unavailable.');groceries=list;groceryReady=true;if($('groceryDialog').open)renderGroceries();return true;}
+      catch(e){if(at===generation)mealMessage('groceryMessage','Shopping list could not sync. Reopen to retry.',true);return false;}
+    })();
+    groceryPending=work;try{return await work;}finally{if(groceryPending===work)groceryPending=null;}
+  }
+  async function changeGrocery(action,args,fromMeal=false){
+    if(groceryBusy||!connected)return false;
+    groceryBusy=true;const at=generation,msg=fromMeal?'mealPlannerMessage':'groceryMessage';mealMessage(msg,'Saving…');
+    if($('groceryDialog').open)renderGroceries();if($('mealPlannerDialog').open)renderMealPlanner();
+    try{await rpc(action,key,...args);if(at!==generation)return false;const ok=await syncGroceries(true);if(at!==generation)return false;
+      mealMessage(msg,ok?(fromMeal?'Ingredients added to shopping list.':''):'Save sent, but could not confirm. Reopen the list.',!ok);return ok;
+    }catch(e){if(at===generation)mealMessage(msg,'Could not save: '+errorMessage(e),true);return false;}
+    finally{if(at===generation){groceryBusy=false;if($('groceryDialog').open)renderGroceries();if($('mealPlannerDialog').open)renderMealPlanner();}}
+  }
+  function groceryItemsValid(items){return items.length>0&&items.length<=30&&items.every(x=>x.length<=100);}
+  async function addMealIngredients(item){
+    const list=ingredientsList(item.ingredients);
+    if(!groceryItemsValid(list)){mealMessage('mealPlannerMessage','Use up to 30 ingredient lines, 100 characters each.',true);return;}
+    await changeGrocery('addGroceries',[list],true);
+  }
+  function openShopping(){
+    if(!connected)return;
+    mealMessage('groceryMessage');$('groceryDialog').showModal();renderGroceries();syncGroceries();
+  }
+  $('shoppingButton').onclick=openShopping;$('plannerShopping').onclick=openShopping;
+  $('groceryClose').onclick=()=>$('groceryDialog').close();
+  $('groceryDialog').onclose=()=>{lastActivity=Date.now();};
+  $('groceryForm').onsubmit=async e=>{
+    e.preventDefault();const items=ingredientsList($('groceryInput').value);
+    if(!groceryItemsValid(items)){mealMessage('groceryMessage','Add up to 30 items, 100 characters each.',true);return;}
+    if(await changeGrocery('addGroceries',[items]))$('groceryInput').value='';
+  };
+  $('groceryClear').onclick=()=>{if(confirm('Remove all purchased items from the list?'))changeGrocery('clearPurchased',[]);};
+  function clearMealState(){
+    for(const name of ['mealEditDialog','mealPlannerDialog','groceryDialog'])if($(name).open)$(name).close();
+    mealCache.clear();mealPending.clear();mealDateVersions.clear();mealSelected='';mealWeek='';mealEditing=null;mealSaving=false;mealMessageError=false;
+    groceries=[];groceryReady=false;groceryBusy=false;groceryPending=null;
+    $('mealSave').disabled=false;$('mealRemove').disabled=false;$('mealEditCancel').disabled=false;
+  }
+
   // Gallery and idle slideshow; independent of the regular calendar RPCs.
   function galleryMessage(message='',kind='ok'){$('galleryMessage').textContent=message;$('galleryMessage').dataset.kind=kind;}
   function galleryControls(){
@@ -676,7 +891,7 @@
   $('slideLayer').onkeydown=e=>{e.preventDefault();stopSlideshow();};
   for(const event of ['pointerdown','touchstart','keydown','wheel'])window.addEventListener(event,()=>{lastActivity=Date.now();},{passive:true});
   setInterval(()=>{
-    if(!slidesActive&&slideshowPrefs.auto&&connected&&gallery.length&&!busy&&!galleryBusy&&!document.hidden&&!$('forecastDialog').open&&!$('galleryDialog').open&&!$('profileDialog').open&&!$('noteDialog').open&&Date.now()-lastActivity>=slideshowPrefs.idle*60000)startSlideshow();
+    if(!slidesActive&&slideshowPrefs.auto&&connected&&gallery.length&&!busy&&!galleryBusy&&!document.hidden&&!$('settingsDialog').open&&!$('mealPlannerDialog').open&&!$('mealEditDialog').open&&!$('groceryDialog').open&&!$('forecastDialog').open&&!$('galleryDialog').open&&!$('profileDialog').open&&!$('noteDialog').open&&Date.now()-lastActivity>=slideshowPrefs.idle*60000)startSlideshow();
   },5000);
   setInterval(()=>{if(connected&&navigator.onLine&&!galleryBusy)syncGallery();},120000);
 
@@ -697,6 +912,18 @@
     ],calendarName:'Sample events',calendarError:'',photoError:'',now:now.toISOString(),timeZone:zone}
   }
   async function demoApi(name,...args){
+    if(['getMeals','saveMeal','removeMeal','getGroceries','addGroceries','setGroceryDone','archiveGrocery','clearPurchased'].includes(name)){
+      let local={meals:[],groceries:[]};try{local=JSON.parse(readStorage(demoMealKey)||'null')||local}catch(_){}
+      if(name==='getMeals')return local.meals.filter(m=>m.date>=args[1]&&m.date<=args[2]);
+      if(name==='getGroceries')return local.groceries;
+      if(name==='saveMeal'){const [,date,slot,title,notes,recipe,ingredients]=args;local.meals=local.meals.filter(m=>!(m.date===date&&m.slot===slot));local.meals.push({date,slot,title,notes,recipe,ingredients});}
+      if(name==='removeMeal')local.meals=local.meals.filter(m=>!(m.date===args[1]&&m.slot===args[2]));
+      if(name==='addGroceries')for(const title of args[1]){const item=local.groceries.find(x=>x.title.toLowerCase()===title.toLowerCase());if(item)item.done=false;else local.groceries.push({id:id(),title,done:false});}
+      if(name==='setGroceryDone'){const item=local.groceries.find(x=>x.id===args[1]);if(item)item.done=args[2];}
+      if(name==='archiveGrocery')local.groceries=local.groceries.filter(x=>x.id!==args[1]);
+      if(name==='clearPurchased')local.groceries=local.groceries.filter(x=>!x.done);
+      try{localStorage.setItem(demoMealKey,JSON.stringify(local));}catch(_){throw new Error('Demo browser storage is full.');}return {ok:true};
+    }
     if(name==='getForecast'){
       const today=dateKey(new Date());
       const days=Array.from({length:14},(_,i)=>{

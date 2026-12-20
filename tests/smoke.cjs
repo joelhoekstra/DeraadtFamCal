@@ -43,6 +43,7 @@ async function run(){
   await page.locator('#addButton').click();
   await page.getByRole('button',{name:'Complete: Water the plants'}).click();
   await page.getByRole('button',{name:'Mark incomplete: Water the plants'}).waitFor();
+  await page.locator('#settingsButton').click();
   await page.locator('#editProfile').click();
   await page.locator('#profileName').fill('Test household');
   await page.locator('#photoInput').setInputFiles(path.join(root,'docs/icon-512.png'));
@@ -50,6 +51,7 @@ async function run(){
   await page.locator('#saveProfile').click();
   await page.locator('#profileDialog').waitFor({state:'hidden'});
   await page.locator('#avatar img').waitFor();
+  await page.locator('#settingsClose').click();
   await page.locator('#addMember').click();
   await page.locator('#profileName').fill('Taylor');
   await page.locator('#photoInput').setInputFiles(path.join(root,'docs/icon-512.png'));
@@ -65,6 +67,20 @@ async function run(){
   await page.locator('#noteText').fill('Bring lunch and shoes');
   await page.locator('#noteSave').click();
   await page.getByRole('button',{name:'Bring lunch and shoes'}).waitFor();
+  await page.locator('#planMeals').click();
+  await page.getByRole('button',{name:'+ Add dinner',exact:true}).click();
+  await page.locator('#mealTitle').fill('Chicken tacos');
+  await page.locator('#mealIngredients').fill('Chicken\nTortillas');
+  await page.locator('#mealSave').click();
+  await page.locator('#mealEditDialog').waitFor({state:'hidden'});
+  await page.getByRole('button',{name:'Add ingredients to shopping list'}).click();
+  await page.getByText('Ingredients added to shopping list.').waitFor();
+  await page.locator('#plannerShopping').click();
+  await page.getByRole('button',{name:'Mark purchased: Chicken'}).click();
+  await page.getByRole('button',{name:'Mark needed: Chicken'}).waitFor();
+  await page.locator('#groceryClose').click();
+  await page.locator('#mealPlannerClose').click();
+  await page.getByText('Chicken tacos',{exact:true}).waitFor();
   await page.reload();
   await page.locator('#avatar img').waitFor();
   await page.getByRole('button',{name:'Taylor',exact:true}).locator('img').waitFor();
