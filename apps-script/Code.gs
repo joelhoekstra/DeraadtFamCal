@@ -499,7 +499,7 @@ function defaultWeatherLocation_(){
   return {id:'default',name:CONFIG.WEATHER_CITY,lat:CONFIG.WEATHER_LAT,lon:CONFIG.WEATHER_LON,zone:CONFIG.TIME_ZONE,provider:'eccc'};
 }
 function validWeatherPlace_(v){
-  return v && typeof v.id==='string' && /^(default|geo-[0-9]{1,16})$/.test(v.id) &&
+  return v && typeof v.id==='string' && /^(default|geo-[0-9]{1,16}|ca-[A-Za-z0-9_-]{16})$/.test(v.id) &&
     typeof v.name==='string' && v.name.trim().length>0 && v.name.length<=120 && !/[\x00-\x1f\x7f]/.test(v.name) &&
     typeof v.lat==='number' && Number.isFinite(v.lat) && Math.abs(v.lat)<=90 &&
     typeof v.lon==='number' && Number.isFinite(v.lon) && Math.abs(v.lon)<=180 &&
@@ -509,7 +509,7 @@ function validWeatherPlace_(v){
 function weatherLocations_(p){
   try{
     const list=JSON.parse(p.getProperty(WEATHER_LOCATIONS_KEY)||'null');
-    if(Array.isArray(list)&&list.length>=1&&list.length<=3&&list.every(validWeatherPlace_)&&new Set(list.map(v=>v.id)).size===list.length)return list;
+    if(Array.isArray(list)&&list.length>=1&&list.length<=3&&list.every(v=>validWeatherPlace_(v)&&v.zone!=='auto')&&new Set(list.map(v=>v.id)).size===list.length)return list;
   }catch(_){}
   return [defaultWeatherLocation_()];
 }
@@ -520,28 +520,117 @@ function weatherLocation_(p,id){
   if(!place)throw new Error('Weather location no longer saved. Refresh the dashboard.');
   return place;
 }
-function searchWeatherLocations(key,query){
-  authorized_(key);
-  const name=text_(query,80);
+// Normalize common Canadian search forms before passing them to geocoders.
+const CANADIAN_PROVINCES_=[['Alberta','AB'],['British Columbia','BC'],['Manitoba','MB'],['New Brunswick','NB'],['Newfoundland and Labrador','NL'],['Nova Scotia','NS'],['Ontario','ON'],['Prince Edward Island','PE'],['Quebec','QC'],['Saskatchewan','SK'],['Northwest Territories','NT'],['Nunavut','NU'],['Yukon','YT']];
+function weatherSearchText_(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();}
+function weatherProvince_(v){const a=weatherSearchText_(v);return CANADIAN_PROVINCES_.find(p=>p.some(x=>weatherSearchText_(x)===a))?.[0]||'';}
+function parseWeatherQuery_(input){
+  const name=text_(input,80).replace(/\s+/g,' ');
   if(name.length<3)throw new Error('Enter at least three characters of a town, city or postal code.');
-  const url='https://geocoding-api.open-meteo.com/v1/search?count=10&language=en&format=json&name='+encodeURIComponent(name);
+  const compact=name.replace(/[\s-]/g,'').toUpperCase();
+  if(/^[ABCEGHJ-NPRSTVXY][0-9][ABCEGHJ-NPRSTV-Z](?:[0-9][ABCEGHJ-NPRSTV-Z][0-9])?$/.test(compact))return {name:compact.slice(0,3),postal:true,canada:true,province:''};
+  // Accept "Stratford Ontario", "Stratford, ON", and "Stratford, Ontario, Canada".
+  let town=name.replace(/(?:,\s*|\s+)Canada$/i,'').trim(), province='';
+  const parts=town.split(',').map(v=>v.trim()).filter(Boolean);
+  if(parts.length===2){province=weatherProvince_(parts[1]);if(province)town=parts[0];}
+  if(!province&&parts.length===1)for(const [full,abbr] of CANADIAN_PROVINCES_){
+    const suffix=[full,abbr].find(x=>weatherSearchText_(town).endsWith(' '+weatherSearchText_(x))&&town.length>x.length+1);
+    if(suffix){province=full;town=town.slice(0,-suffix.length).trim();break;}
+  }
+  const canada=!!province||town!==name&&/Canada$/i.test(name);
+  return {name:canada?town:name,postal:false,canada,province};
+}
+function weatherGeoFetch_(url){
   const response=UrlFetchApp.fetch(url,{muteHttpExceptions:true});
-  if(response.getResponseCode()!==200)throw new Error('Location search unavailable. Try again.');
-  const raw=JSON.parse(response.getContentText());
-  const results=Array.isArray(raw.results)?raw.results:[];
-  return results.slice(0,10).map(r=>{
+  if(response.getResponseCode()!==200)throw new Error('Location service unavailable.');
+  return JSON.parse(response.getContentText());
+}
+function openMeteoPlaces_(name,canada,province){
+  const count=canada?50:25;
+  const url='https://geocoding-api.open-meteo.com/v1/search?count='+count+'&language=en&format=json&name='+encodeURIComponent(name)+(canada?'&countryCode=CA':'');
+  const raw=weatherGeoFetch_(url);
+  if(!raw||typeof raw!=='object'||raw.error)throw new Error('Invalid location search response.');
+  return (Array.isArray(raw.results)?raw.results:[]).filter(r=>!province||weatherProvince_(r.admin1)===province).map(r=>{
     const parts=[r.name,r.admin1,r.country].filter((v,i,a)=>typeof v==='string'&&v&&a.indexOf(v)===i);
     return {id:'geo-'+String(r.id),name:parts.join(', ').slice(0,120),lat:r.latitude,lon:r.longitude,zone:r.timezone,provider:'model'};
   }).filter(validWeatherPlace_);
 }
+function canadaWeatherPlaces_(search){
+  // Public Canadian geolocator. For postal codes send only the first three
+  // characters (FSA), never the household's full postal code.
+  const url='https://geolocator.api.geo.ca/?lang=en&keys='+(search.postal?'fsa,locate':'geonames,locate')+'&q='+encodeURIComponent(search.name);
+  const raw=weatherGeoFetch_(url);
+  if(!Array.isArray(raw))throw new Error('Invalid Canadian location search response.');
+  const desired=weatherSearchText_(search.name), seen=[];
+  const matches=raw.filter(r=>{
+    if(!r||typeof r.name!=='string'||typeof r.lat!=='number'||typeof r.lng!=='number')return false;
+    if(search.postal)return ['fsa','locate'].includes(r.key)&&weatherSearchText_(r.name).split(/[ ,(]/)[0]===desired;
+    if(!['geonames','locate'].includes(r.key)||search.province&&weatherProvince_(r.province)!==search.province)return false;
+    const category=weatherSearchText_(r.category), place=weatherSearchText_(r.name).split(/[, (]/)[0];
+    // Exclude geographic features, addresses and postal ranges returned by broad town searches.
+    return !/(river|lake|creek|stream|mountain|island|bay|road|street|intersection|postal|address|park|school|building|railway|water|point|beach|hill|valley|forest|cemetery|bridge|airport)/.test(category)
+      && (weatherSearchText_(r.name)===desired||weatherSearchText_(r.name).startsWith(desired+',')||weatherSearchText_(r.name).startsWith(desired+' (')||place===desired);
+  });
+  for(const r of matches){
+    if(seen.some(v=>Math.abs(v.lat-r.lat)<0.08&&Math.abs(v.lon-r.lng)<0.08))continue;
+    const province=weatherProvince_(r.province)||r.province||'';
+    let label=search.postal?search.name.toUpperCase()+' · postal code area, Canada':r.name;
+    if(!search.postal){label=[label,...(province&&!weatherSearchText_(label).includes(weatherSearchText_(province))?[province]:[]),'Canada'].join(', ');}
+    const id='ca-'+hash_(String(r.lat.toFixed(4))+','+String(r.lng.toFixed(4))).slice(0,16);
+    const place={id,name:label.slice(0,120),lat:r.lat,lon:r.lng,zone:'auto',provider:'model'};
+    if(validWeatherPlace_(place))seen.push(place);
+    if(seen.length>=10)break;
+  }
+  return seen;
+}
+function searchWeatherLocations(key,query){
+  authorized_(key);
+  const search=parseWeatherQuery_(query), cache=CacheService.getScriptCache(), cacheKey='GEOCODE91_'+hash_(JSON.stringify(search)).slice(0,32);
+  try{const cached=JSON.parse(cache.get(cacheKey)||'null');if(Array.isArray(cached))return cached;}catch(_){}
+  let results=[],ok=false,failed=false;
+  const attempt=fn=>{try{const list=fn();ok=true;for(const p of list)if(!results.some(x=>x.id===p.id))results.push(p);}catch(_){failed=true;}};
+  if(search.postal){
+    attempt(()=>canadaWeatherPlaces_(search));
+    if(!results.length)attempt(()=>openMeteoPlaces_(search.name,true,'').map(p=>({...p,name:search.name+' · '+p.name})).filter(validWeatherPlace_));
+  }else if(search.canada){
+    attempt(()=>openMeteoPlaces_(search.name,true,search.province));
+    if(!results.length)attempt(()=>canadaWeatherPlaces_(search));
+  }else{
+    // Keep unqualified global search, but give Canadian towns priority.
+    attempt(()=>openMeteoPlaces_(search.name,false,''));
+    if(!search.name.includes(',')&&!results.some(p=>/\bCanada$/.test(p.name))){
+      attempt(()=>openMeteoPlaces_(search.name,true,''));
+      if(!results.some(p=>/\bCanada$/.test(p.name)))attempt(()=>canadaWeatherPlaces_(search));
+    }
+    results.sort((a,b)=>Number(/\bCanada$/.test(b.name))-Number(/\bCanada$/.test(a.name)));
+  }
+  if(!ok||failed&&!results.length)throw new Error('Location search unavailable. Try again.');
+  results=results.slice(0,10);
+  // Cache positive results only, so a temporary upstream outage cannot stick.
+  if(results.length)try{cache.put(cacheKey,JSON.stringify(results),3600);}catch(_){}
+  return results;
+}
+function resolveWeatherZone_(place){
+  if(place.zone!=='auto')return place.zone;
+  // The Canadian service does not provide a time zone. Let the weather API
+  // resolve it from coordinates (including DST and provincial boundary cases).
+  const url='https://api.open-meteo.com/v1/forecast?latitude='+place.lat+'&longitude='+place.lon+'&current=temperature_2m&timezone=auto&forecast_days=1';
+  const raw=weatherGeoFetch_(url),zone=raw?.timezone;
+  if(typeof zone!=='string'||zone==='auto'||!/^[A-Za-z0-9_+/-]{1,80}$/.test(zone))throw new Error('Could not determine this location’s time zone. Try again.');
+  return zone;
+}
 function changeWeatherLocations(key,action,value){
   const p=authorized_(key);
+  if(action==='add'){
+    if(!validWeatherPlace_(value)||!(/^(geo-|ca-)/.test(value.id))||value.provider!=='model')throw new Error('Choose a location from the search results.');
+    if(weatherLocations_(p).some(v=>v.id===value.id))return weatherLocations_(p);
+    if(weatherLocations_(p).length>=3)throw new Error('Save up to three locations. Remove one first.');
+    value=Object.assign({},value,{zone:resolveWeatherZone_(value)});
+    Utilities.formatDate(new Date(),value.zone,'yyyy-MM-dd');
+  }
   return locked_(()=>{
     let list=weatherLocations_(p);
     if(action==='add'){
-      if(!validWeatherPlace_(value)||!value.id.startsWith('geo-')||value.provider!=='model')throw new Error('Choose a location from the search results.');
-      // Store only expected fields. Time zone must be usable by Apps Script.
-      Utilities.formatDate(new Date(),value.zone,'yyyy-MM-dd');
       if(!list.some(v=>v.id===value.id)){
         if(list.length>=3)throw new Error('Save up to three locations. Remove one first.');
         list.push({id:value.id,name:value.name.trim(),lat:value.lat,lon:value.lon,zone:value.zone,provider:'model'});

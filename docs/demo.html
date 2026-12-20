@@ -184,9 +184,9 @@
     <div class="meal-dialog-top"><h2>Weather locations</h2><button id="weatherPlacesClose" type="button">Done</button></div>
     <p>Save up to three towns. Home is shown when the calendar opens; switch locations on the weather card.</p>
     <div id="weatherPlaceList"></div>
-    <form id="weatherSearchForm"><label for="weatherSearch">Find a town, city or postal code</label><input id="weatherSearch" class="field" type="search" minlength="3" maxlength="80" placeholder="e.g. Pain Court" required><button id="weatherSearchButton" type="submit">Search</button></form>
+    <form id="weatherSearchForm"><label for="weatherSearch">Find a town, city or postal code</label><input id="weatherSearch" class="field" type="search" minlength="3" maxlength="80" placeholder="e.g. Stratford, ON or N5A" required><button id="weatherSearchButton" type="submit">Search</button></form>
     <div id="weatherPlaceMessage" class="sub" role="status"></div><div id="weatherSearchResults" class="weather-place-results"></div>
-    <p class="sub">Choose a community rather than a street address. If a small town isn't listed, try a nearby town. New locations use estimated conditions and forecasts from <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>.</p>
+    <p class="sub">Search for a community, not a street address. Canadian postal codes use the first three characters to find the general area. Location search uses GeoNames and Natural Resources Canada. New locations use estimated conditions and forecasts from <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>.</p>
   </dialog>
   <dialog id="forecastDialog" class="forecast-dialog">
     <div class="forecast-top"><div><h2>Weather forecast</h2><div id="forecastCity" class="sub">Local weather</div></div><button id="forecastClose" type="button">Done</button></div>
@@ -293,7 +293,7 @@
     try{
       const results=await rpc('searchWeatherLocations',key,$('weatherSearch').value.trim());
       if(at!==generation||request!==weatherEditRequest)return;
-      weatherResults=Array.isArray(results)?results:[];$('weatherPlaceMessage').textContent=weatherResults.length?'Tap the correct town to save it.':'No matching locations. Try a nearby town or a postal code.';
+      weatherResults=Array.isArray(results)?results:[];$('weatherPlaceMessage').textContent=weatherResults.length?'Tap the correct town to save it.':'No matching locations. Try the town and province, or the first three characters of a Canadian postal code.';
     }catch(e){if(at===generation&&request===weatherEditRequest)$('weatherPlaceMessage').textContent=errorMessage(e);}
     finally{if(at===generation&&request===weatherEditRequest){weatherEditing=false;renderWeatherPlaces();}}
   };
@@ -1579,8 +1579,8 @@
   function demoWeatherPlaces(){try{return JSON.parse(readStorage(demoWeatherPlacesKey)||'null')||[demoWeatherHome]}catch(_){return [demoWeatherHome]}}
   async function demoApi(name,...args){
     if(name==='searchWeatherLocations'){
-      const query=String(args[1]||'').toLowerCase();
-      return [['geo-1','Pain Court, Ontario, Canada',42.38,-82.22],['geo-2','London, Ontario, Canada',42.98,-81.25],['geo-3','Toronto, Ontario, Canada',43.65,-79.38]].filter(p=>p[1].toLowerCase().includes(query)).map(([id,name,lat,lon])=>({id,name,lat,lon,zone:'America/Toronto',provider:'model'}));
+      const raw=String(args[1]||'').trim().toLowerCase(),query=raw.replace(/[,]+/g,' ').replace(/\s+/g,' ').replace(/ (?:ontario|on)(?: canada)?$/,'').trim(),postal=raw.replace(/[\s-]/g,'');
+      return [['geo-1','Pain Court, Ontario, Canada',42.38,-82.22],['geo-2','London, Ontario, Canada',42.98,-81.25],['geo-3','Toronto, Ontario, Canada',43.65,-79.38],['geo-4','Stratford, Ontario, Canada',43.37,-80.98],['geo-5','Mitchell, Ontario, Canada',43.47,-81.2],['geo-6','N5A · postal code area, Canada',43.37,-80.98]].filter(p=>p[1].toLowerCase().includes(query)||p[0]==='geo-6'&&/^n5a(?:[0-9][a-z][0-9])?$/.test(postal)).map(([id,name,lat,lon])=>({id,name,lat,lon,zone:'America/Toronto',provider:'model'}));
     }
     if(name==='changeWeatherLocations'){
       let list=demoWeatherPlaces();const action=args[1],value=args[2];
