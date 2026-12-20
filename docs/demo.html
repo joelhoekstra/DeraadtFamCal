@@ -25,6 +25,9 @@
     .slide-layer{position:fixed;inset:0;z-index:100;overflow:hidden;background:#14292b;color:white;touch-action:manipulation;cursor:pointer;outline:none}.slide-frame{position:absolute;inset:0;opacity:0;transition:opacity .8s ease;overflow:hidden;display:grid;place-items:center}.slide-frame.visible{opacity:1}.slide-frame .blur{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;filter:blur(26px) brightness(.65);transform:scale(1.04)}.slide-frame .sharp{position:relative;width:100%;height:100%;object-fit:contain}.slide-overlay{position:absolute;inset:auto 0 0;display:flex;justify-content:space-between;align-items:flex-end;gap:15px;padding:clamp(20px,4vw,52px);background:linear-gradient(transparent,#000a);pointer-events:none}.slide-clock{font-size:clamp(2rem,6vw,4rem);font-weight:650;letter-spacing:-.05em}.slide-tap{font-size:.8rem;opacity:.8;text-align:right}.slide-loading{position:absolute;top:45%;left:10%;right:10%;text-align:center}.slide-weather{font-size:1.1rem}.gallery-count{margin:8px 0;color:var(--muted);font-size:.85rem}.gallery-message{min-height:1.2rem;font-size:.85rem;color:var(--muted);white-space:pre-wrap}.gallery-message[data-kind=bad]{color:var(--danger)}.gallery-message[data-kind=warn]{color:var(--amber)}
     @media(max-width:540px){.gallery-dialog{padding:16px}.gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.slide-options{grid-template-columns:1fr}.gallery-tile button{font-size:.7rem}.slide-tap{font-size:.75rem}.member-controls{flex-wrap:wrap;justify-content:flex-end}}
     @media(prefers-reduced-motion:reduce){.slide-frame{transition:none}}
+    button.weather{background:transparent;border:1px solid transparent;padding:8px 12px;font-weight:400;text-align:right;min-width:0;flex-shrink:1;max-width:48%}button.weather:hover,button.weather:focus-visible{background:#ffffff80;border-color:var(--line)}.forecast-link{color:var(--accent);font-size:.76rem;font-weight:650;margin-top:6px;display:block}.forecast-dialog{width:min(930px,calc(100% - 24px));max-height:calc(100vh - 24px);overflow:auto;padding:clamp(16px,3vw,30px)}.forecast-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.forecast-top h2{margin:0;letter-spacing:-.035em}.forecast-top .sub{margin-top:4px}.forecast-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}.forecast-toolbar button{min-height:40px;padding:7px 11px;font-size:.82rem}.forecast-status{font-size:.82rem;color:var(--muted);line-height:1.4;flex:1 1 160px}.forecast-status[data-kind=warn]{color:var(--amber)}.forecast-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.forecast-day{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-height:140px;text-align:left;min-width:0;padding:14px;background:#f8f9f6;border-color:var(--line)}.forecast-day:hover,.forecast-day:focus-visible{border-color:var(--accent);background:var(--light)}.forecast-day .day-label{font-size:.84rem;font-weight:700}.forecast-icon{font-size:2rem;line-height:1.2}.forecast-condition{font-size:.83rem;color:var(--muted);line-height:1.25;font-weight:500;overflow-wrap:anywhere}.forecast-temps{font-size:1.14rem;font-weight:700;white-space:nowrap}.forecast-low{font-size:.88em;color:var(--muted);font-weight:500}.forecast-chance{font-size:.78rem;color:#426b83;font-weight:600}.forecast-source{font-size:.75rem!important;margin:18px 0 0;color:var(--muted);line-height:1.5}.forecast-source a{color:var(--accent)}.forecast-detail-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 16px}.forecast-detail-top button{font-size:.86rem;padding:8px 12px;min-height:44px}.forecast-nav{display:flex;gap:8px}.forecast-summary{display:flex;align-items:center;gap:15px;padding:16px 18px;background:var(--light);border-radius:16px;margin-bottom:12px}.forecast-summary .forecast-icon{font-size:3rem}.forecast-summary h3{margin:0 0 6px;font-size:1.2rem}.forecast-summary .forecast-temps{font-size:1.8rem}.forecast-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 22px}.forecast-stat{background:#f8f9f6;border-radius:10px;padding:12px;border:1px solid var(--line)}.forecast-stat span{display:block;color:var(--muted);font-size:.75rem;margin-bottom:5px}.forecast-stat strong{font-size:1rem;overflow-wrap:anywhere}.forecast-hour-heading{margin:0 0 10px;font-size:1.1rem}.forecast-hour{display:grid;grid-template-columns:70px minmax(65px,1fr) minmax(55px,.8fr) minmax(70px,1fr);align-items:center;gap:8px;padding:11px 3px;border-bottom:1px solid var(--line);font-size:.87rem}.forecast-hour:last-child{border:0}.forecast-hour>div{min-width:0;overflow-wrap:anywhere}.forecast-hour .sub{display:block;line-height:1.3;font-size:.74rem}.forecast-hour .hour-icon{font-size:1.25rem;margin-right:4px}.forecast-hour.header-row{font-size:.73rem;font-weight:650;color:var(--muted);padding-top:3px}
+    @media(max-width:650px){.forecast-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.forecast-day{padding:10px;min-height:128px}.forecast-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:425px){button.weather{max-width:48%;padding:5px}.forecast-dialog{padding:15px}.forecast-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.forecast-day{min-height:118px}.forecast-hour{grid-template-columns:52px minmax(54px,1fr) minmax(48px,.75fr) minmax(68px,.9fr);gap:5px}.forecast-hour .hour-icon{display:block}.forecast-nav button{padding:8px}.forecast-detail-top{gap:8px}.forecast-summary{padding:12px;gap:10px}}
   </style>
 </head>
 <body>
@@ -42,7 +45,7 @@
   <main id="app" class="shell" hidden>
     <header class="header">
       <div><div id="date" class="date"></div><div id="clock" class="clock"></div></div>
-      <div class="weather" aria-label="Local weather"><span id="weatherCity" class="sub">Local weather</span><strong id="weatherTemp">—</strong><span id="weatherCondition" class="sub">Loading weather…</span><span id="weatherUpdated" class="sub"></span></div>
+      <button type="button" class="weather" id="weatherButton" aria-label="Open 14-day weather forecast"><span id="weatherCity" class="sub">Local weather</span><strong id="weatherTemp">—</strong><span id="weatherCondition" class="sub">Loading weather…</span><span id="weatherUpdated" class="sub"></span><span class="forecast-link">14-day forecast ›</span></button>
     </header>
     <section class="members-section" aria-label="Family members"><div class="heading"><h2 id="personName">Family</h2><div class="member-controls"><button id="galleryButton">Photos</button><button id="editMember" hidden>Edit person</button></div></div><div id="memberList" class="memberbar"></div></section>
     <div id="status" class="status" role="status"><span id="statusText">Connecting…</span><button id="refresh">Refresh</button></div>
@@ -79,6 +82,14 @@
     </form>
   </dialog>
   <dialog id="noteDialog"><h2 id="noteHeading">Sticky note</h2><form id="noteForm"><label for="noteText">Note</label><textarea id="noteText" class="field" maxlength="500" rows="5" required></textarea><div id="noteError" class="error" role="alert"></div><div class="actions"><button id="noteSave" class="primary" type="submit">Save note</button><button id="noteCancel" type="button">Cancel</button><button id="noteArchive" class="danger" type="button" hidden>Remove note</button></div></form></dialog>
+  <dialog id="forecastDialog" class="forecast-dialog">
+    <div class="forecast-top"><div><h2>Weather forecast</h2><div id="forecastCity" class="sub">Local weather</div></div><button id="forecastClose" type="button">Done</button></div>
+    <div class="forecast-toolbar"><div id="forecastStatus" class="forecast-status" role="status"></div><button id="forecastRefresh" type="button">Refresh</button></div>
+    <div id="forecastOverview"><div class="forecast-grid" id="forecastGrid"></div><p class="forecast-source">Forecasts become less certain farther ahead. <span id="forecastAttribution">Forecast data: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. Current conditions on the calendar: Environment Canada.</span></p></div>
+    <div id="forecastDetail" hidden><div class="forecast-detail-top"><button id="forecastBack" type="button">‹ All days</button><div class="forecast-nav"><button id="forecastPrev" type="button" aria-label="Previous forecast day">‹ Previous</button><button id="forecastNext" type="button" aria-label="Next forecast day">Next ›</button></div></div>
+    <div id="forecastSummary" class="forecast-summary"></div><div id="forecastStats" class="forecast-stats"></div><h3 class="forecast-hour-heading">Hourly forecast</h3><div id="forecastHours"></div>
+    <p class="forecast-source">Times are local. Daily precipitation chance is the highest hourly chance; rain and snow are predicted daily totals.</p></div>
+  </dialog>
   <dialog id="galleryDialog" class="gallery-dialog">
     <div class="gallery-top"><h2>Family photos</h2><button id="galleryClose" type="button">Done</button></div>
     <div class="photo-tools"><input type="file" id="galleryInput" multiple accept="image/*" hidden><button id="galleryAdd" class="primary" type="button">+ Add photos</button><button id="galleryStart" type="button">Start slideshow</button></div>
@@ -110,6 +121,7 @@
   let pendingChore = null, generation = 0, photoBusy = false;
   const memberPhotos=new Map();
   let selectedMember='', editingMember=null, editingNote=null, weatherState=null,weatherBusy=false,weatherRequested=false;
+  let forecastState=null,forecastBusy=false,forecastSelected='',forecastRequest=0;
   const zone = 'America/Toronto';
   const slidePrefsKey='family-calendar-slideshow-device-v1', demoGalleryKey='family-calendar-slideshow-demo-v1';
   const galleryLimit=100, galleryPageSize=12;
@@ -189,6 +201,120 @@
     catch(_){if(at===generation)weatherState=weatherState?{...weatherState,stale:true}:{city:'Local weather',temp:null,condition:'Weather unavailable',stale:true};}
     finally{weatherBusy=false;if(at===generation)renderWeather();}
   }
+  // Daily and hourly forecast views. No forecast call is needed for the dashboard.
+  function conditionFor(code){
+    if(code===0)return ['☀️','Clear'];
+    if(code===1)return ['🌤️','Mainly clear'];
+    if(code===2)return ['⛅','Partly cloudy'];
+    if(code===3)return ['☁️','Overcast'];
+    if(code===45||code===48)return ['🌫️','Fog'];
+    if([51,53,55].includes(code))return ['🌦️','Drizzle'];
+    if([56,57].includes(code))return ['🌧️','Freezing drizzle'];
+    if([61,63,65].includes(code))return ['🌧️',code===65?'Heavy rain':'Rain'];
+    if([66,67].includes(code))return ['🌧️','Freezing rain'];
+    if([71,73,75,77].includes(code))return ['❄️',code===75?'Heavy snow':'Snow'];
+    if([80,81,82].includes(code))return ['🌦️','Rain showers'];
+    if([85,86].includes(code))return ['🌨️','Snow showers'];
+    if([95,96,99].includes(code))return ['⛈️','Thunderstorms'];
+    return ['','Conditions unavailable'];
+  }
+  function forecastNum(v,suffix='',decimals=0){return typeof v==='number'&&Number.isFinite(v)?(decimals?Number(v.toFixed(decimals)):Math.round(v))+suffix:'—';}
+  function forecastTime(t){
+    if(typeof t!=='string'||!/^\d{2}:\d{2}$/.test(t))return '—';
+    const [h,m]=t.split(':').map(Number);return (h%12||12)+':'+String(m).padStart(2,'0')+(h>=12?' PM':' AM');
+  }
+  function forecastDate(date,expanded=false){
+    return fmt(dayAt(date),{weekday:expanded?'long':'short',month:'short',day:'numeric'});
+  }
+  function forecastStatus(message,kind='ok'){$('forecastStatus').textContent=message;$('forecastStatus').dataset.kind=kind;}
+  function forecastMeta(day){
+    if(!day)return;
+    const [icon,label]=conditionFor(day.code);
+    const headline=newEl('div');headline.append(newEl('h3',forecastDate(day.date,true)),newEl('div',label,'forecast-condition'));
+    const temps=newEl('div',undefined,'forecast-temps');temps.append(newEl('span',forecastNum(day.high,'°')),newEl('span',' / '+forecastNum(day.low,'°'),'forecast-low'));headline.append(temps);
+    const summary=$('forecastSummary');summary.replaceChildren(newEl('div',icon,'forecast-icon'),headline);
+    const stats=$('forecastStats');stats.replaceChildren();
+    const items=[
+      ['Feels like',forecastNum(day.feelsHigh,'°')+' / '+forecastNum(day.feelsLow,'°')],
+      ['Precipitation chance',forecastNum(day.chance,'%')],
+      ['Rain & showers',forecastNum(day.rain,' mm',1)],
+      ['Snowfall',forecastNum(day.snow,' cm',1)],
+      ['Maximum wind',forecastNum(day.wind,' km/h')],
+      ['Wind gusts',forecastNum(day.gust,' km/h')],
+      ['Sunrise',forecastTime(day.sunrise)],
+      ['Sunset',forecastTime(day.sunset)],
+      ['UV index',forecastNum(day.uv,'',1)]
+    ];
+    for(const [name,value] of items){const stat=newEl('div',undefined,'forecast-stat');stat.append(newEl('span',name),newEl('strong',value));stats.append(stat);}
+    const hours=$('forecastHours');hours.replaceChildren();
+    if(!day.hours||!day.hours.length){hours.append(newEl('p','Hourly details unavailable for this day.','empty'));return;}
+    const header=newEl('div',undefined,'forecast-hour header-row');for(const t of ['Time','Conditions','Temp / feels','Precip. / wind'])header.append(newEl('div',t));hours.append(header);
+    for(const h of day.hours){
+      const row=newEl('div',undefined,'forecast-hour'),[symbol,condition]=conditionFor(h.code);
+      const conditions=newEl('div');conditions.append(newEl('span',symbol,'hour-icon'),newEl('span',condition));
+      const temperature=newEl('div');temperature.append(newEl('strong',forecastNum(h.temp,'°')),newEl('span','Feels '+forecastNum(h.feels,'°'),'sub'));
+      const rainWind=newEl('div');rainWind.append(newEl('strong',forecastNum(h.chance,'%')),newEl('span',forecastNum(h.wind,' km/h'),'sub'));
+      if(h.humidity!==null&&h.humidity!==undefined)rainWind.append(newEl('span','Humidity '+forecastNum(h.humidity,'%'),'sub'));
+      row.append(newEl('div',forecastTime(h.time)),conditions,temperature,rainWind);hours.append(row);
+    }
+  }
+  function selectForecastDay(date){
+    const days=forecastState?.days||[];const index=days.findIndex(d=>d.date===date);
+    if(index<0)return;
+    forecastSelected=date;$('forecastOverview').hidden=true;$('forecastDetail').hidden=false;
+    $('forecastPrev').disabled=index===0;$('forecastNext').disabled=index===days.length-1;
+    forecastMeta(days[index]);$('forecastDialog').scrollTop=0;$('forecastBack').focus();
+  }
+  function showForecastOverview(){
+    forecastSelected='';$('forecastDetail').hidden=true;$('forecastOverview').hidden=false;$('forecastDialog').scrollTop=0;
+  }
+  function renderForecast(){
+    const f=forecastState,days=f?.days||[],box=$('forecastGrid');box.replaceChildren();
+    $('forecastCity').textContent=f?.city||weatherState?.city||'Local weather';
+    if(!days.length){showForecastOverview();box.append(newEl('p',f?.error||'Forecast not available yet.','empty'));return;}
+    const today=dateKey(new Date());
+    for(const day of days){
+      const [icon,condition]=conditionFor(day.code),b=newEl('button',undefined,'forecast-day');b.type='button';b.setAttribute('aria-label','Forecast for '+forecastDate(day.date,true));
+      const t=newEl('div',undefined,'forecast-temps');t.append(newEl('span',forecastNum(day.high,'°')),newEl('span',' / '+forecastNum(day.low,'°'),'forecast-low'));
+      b.append(newEl('span',day.date===today?'Today · '+fmt(dayAt(day.date),{day:'numeric',month:'short'}):forecastDate(day.date),'day-label'),newEl('span',icon,'forecast-icon'),newEl('span',condition,'forecast-condition'),t,newEl('span','Precip. '+forecastNum(day.chance,'%'),'forecast-chance'));
+      b.onclick=()=>selectForecastDay(day.date);box.append(b);
+    }
+    if(forecastSelected&&days.some(d=>d.date===forecastSelected))selectForecastDay(forecastSelected);else showForecastOverview();
+    if(!live)forecastStatus('Sample forecast · demonstration only');
+    else if(f.stale)forecastStatus('Older forecast · last fetched '+(f.updatedAt?fmt(new Date(f.updatedAt),{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'unknown'),'warn');
+    else forecastStatus(days.length+'-day forecast · fetched '+fmt(new Date(f.updatedAt),{hour:'numeric',minute:'2-digit'}));
+  }
+  async function loadForecast(){
+    if(forecastBusy)return;
+    if(!connected){if(forecastState?.days?.length){forecastState={...forecastState,stale:true};renderForecast();}else forecastStatus('Connect to the internet to load the forecast.','warn');return;}
+    forecastBusy=true;$('forecastRefresh').disabled=true;const at=generation,request=++forecastRequest;
+    forecastStatus('Loading forecast…');
+    try{
+      const f=await rpc('getForecast',key);
+      if(at!==generation||request!==forecastRequest)return;
+      if(!f||!Array.isArray(f.days))throw new Error('Forecast not available.');
+      if(!f.days.length&&forecastState?.days?.length){
+        const today=dateKey(new Date()),retained=forecastState.days.filter(d=>d.date>=today);
+        forecastState=retained.length?{...forecastState,days:retained,stale:true}:f;
+      }else forecastState=f;
+      if($('forecastDialog').open){renderForecast();if(!forecastState.days.length)forecastStatus(forecastState.error||'Forecast unavailable. Try again later.','warn');}
+    }catch(e){
+      if(at!==generation||request!==forecastRequest)return;
+      if(forecastState?.days?.length){const today=dateKey(new Date());forecastState={...forecastState,days:forecastState.days.filter(d=>d.date>=today),stale:true};if($('forecastDialog').open)renderForecast();}
+      else if($('forecastDialog').open)forecastStatus('Forecast unavailable. Try again later.','warn');
+    }finally{if(at===generation&&request===forecastRequest){forecastBusy=false;$('forecastRefresh').disabled=false;}}
+  }
+  function closeForecast(){if($('forecastDialog').open)$('forecastDialog').close();lastActivity=Date.now();}
+  $('weatherButton').onclick=()=>{
+    if(!data)return;forecastSelected='';$('forecastDialog').showModal();
+    if(forecastState)renderForecast();else{$('forecastCity').textContent=weatherState?.city||'Local weather';$('forecastGrid').replaceChildren();showForecastOverview();forecastStatus('Loading forecast…');}
+    if(!live)$('forecastAttribution').textContent='Sample data only; not an actual weather forecast.';
+    loadForecast();
+  };
+  $('forecastClose').onclick=closeForecast;$('forecastDialog').onclose=()=>{lastActivity=Date.now();};
+  $('forecastRefresh').onclick=loadForecast;$('forecastBack').onclick=showForecastOverview;
+  $('forecastPrev').onclick=()=>{const ds=forecastState?.days||[],i=ds.findIndex(d=>d.date===forecastSelected);if(i>0)selectForecastDay(ds[i-1].date);};
+  $('forecastNext').onclick=()=>{const ds=forecastState?.days||[],i=ds.findIndex(d=>d.date===forecastSelected);if(i>=0&&i<ds.length-1)selectForecastDay(ds[i+1].date);};
   function render(){
     if(!data)return;
     renderMembers();renderNotes();renderWeather();
@@ -332,7 +458,7 @@
     $('profileDialog').close();selectedPhoto=null;
   };
   function disconnect(message='Enter the access key to reconnect.'){
-    generation++;stopSlideshow();clearGallery();connected=false;key='';data=null;photoCache=null;photoCacheId='';pendingChore=null;memberPhotos.clear();selectedMember='';weatherState=null;weatherRequested=false;removeStorage(storageKey);if($('noteDialog').open)$('noteDialog').close();
+    generation++;closeForecast();forecastRequest++;forecastBusy=false;forecastState=null;forecastSelected='';$('forecastRefresh').disabled=false;stopSlideshow();clearGallery();connected=false;key='';data=null;photoCache=null;photoCacheId='';pendingChore=null;memberPhotos.clear();selectedMember='';weatherState=null;weatherRequested=false;removeStorage(storageKey);if($('noteDialog').open)$('noteDialog').close();
     if($('profileDialog').open)$('profileDialog').close();
     $('app').hidden=true;$('gate').hidden=false;$('gateMessage').textContent=message;
     $('key').value='';$('loginError').textContent='';$('login').hidden=!live||!frameReady;
@@ -550,7 +676,7 @@
   $('slideLayer').onkeydown=e=>{e.preventDefault();stopSlideshow();};
   for(const event of ['pointerdown','touchstart','keydown','wheel'])window.addEventListener(event,()=>{lastActivity=Date.now();},{passive:true});
   setInterval(()=>{
-    if(!slidesActive&&slideshowPrefs.auto&&connected&&gallery.length&&!busy&&!galleryBusy&&!document.hidden&&!$('galleryDialog').open&&!$('profileDialog').open&&!$('noteDialog').open&&Date.now()-lastActivity>=slideshowPrefs.idle*60000)startSlideshow();
+    if(!slidesActive&&slideshowPrefs.auto&&connected&&gallery.length&&!busy&&!galleryBusy&&!document.hidden&&!$('forecastDialog').open&&!$('galleryDialog').open&&!$('profileDialog').open&&!$('noteDialog').open&&Date.now()-lastActivity>=slideshowPrefs.idle*60000)startSlideshow();
   },5000);
   setInterval(()=>{if(connected&&navigator.onLine&&!galleryBusy)syncGallery();},120000);
 
@@ -571,6 +697,14 @@
     ],calendarName:'Sample events',calendarError:'',photoError:'',now:now.toISOString(),timeZone:zone}
   }
   async function demoApi(name,...args){
+    if(name==='getForecast'){
+      const today=dateKey(new Date());
+      const days=Array.from({length:14},(_,i)=>{
+        const date=dateKey(dayAt(today,i)),high=3+(i%6),low=high-6,code=[2,3,71,0,61,2,1][i%7],chance=[10,20,70,0,80,15,5][i%7];
+        return {date,code,high,low,feelsHigh:high-2,feelsLow:low-3,chance,rain:code===61?2.4:0,snow:code===71?3.2:0,wind:20+i%5,gust:35+i%4,sunrise:'07:51',sunset:'17:02',uv:1.1,hours:Array.from({length:24},(_,h)=>({time:String(h).padStart(2,'0')+':00',code,temp:Math.round(low+(high-low)*Math.max(0,Math.sin((h-5)/15*Math.PI))),feels:low-1,chance,wind:12+h%6,humidity:70+h%10}))};
+      });
+      return {city:'Chatham-Kent, ON',days,updatedAt:new Date().toISOString(),stale:false,error:''};
+    }
     if(['getGallery','uploadSlide','archiveSlide','getSlidePhoto'].includes(name)){
       let photos=[];try{photos=JSON.parse(readStorage(demoGalleryKey)||'[]')||[]}catch(_){}
       if(name==='getGallery')return photos.filter(p=>!p.archived).map(p=>({id:p.id,name:p.name}));

@@ -452,3 +452,71 @@ function archiveSlide(key, photoId) {
     return {ok:true};
   });
 }
+
+// Forecast is separate from both current weather and the family dashboard.
+// Only the configured public city centre is sent to Open-Meteo.
+function getForecast(key) {
+  authorized_(key);
+  const lat=CONFIG.WEATHER_LAT, lon=CONFIG.WEATHER_LON, zone=CONFIG.TIME_ZONE;
+  const cache=CacheService.getScriptCache();
+  const cacheKey='FORECAST2_'+lat+'_'+lon+'_'+zone;
+  const retryKey=cacheKey+'_retry';
+  let previous=null;
+  try { previous=JSON.parse(cache.get(cacheKey)||'null'); } catch (_) {}
+  const today=Utilities.formatDate(new Date(),zone,'yyyy-MM-dd');
+  if(previous && previous.days && previous.days[0] && previous.days[0].date===today &&
+     Date.now()-Date.parse(previous.updatedAt)<1800000) return previous;
+  function fallback(){
+    if(previous && Array.isArray(previous.days)){
+      const days=previous.days.filter(d=>d.date>=today);
+      if(days.length) return Object.assign({},previous,{days,stale:true});
+    }
+    return {city:CONFIG.WEATHER_CITY,days:[],updatedAt:'',stale:true,error:'Forecast unavailable. Please try again later.'};
+  }
+  if(cache.get(retryKey)) return fallback();
+  try {
+    const daily=['weather_code','temperature_2m_max','temperature_2m_min','apparent_temperature_max','apparent_temperature_min','precipitation_probability_max','rain_sum','showers_sum','snowfall_sum','wind_speed_10m_max','wind_gusts_10m_max','sunrise','sunset','uv_index_max'];
+    const hourly=['weather_code','temperature_2m','apparent_temperature','precipitation_probability','wind_speed_10m','relative_humidity_2m'];
+    const params={latitude:lat,longitude:lon,timezone:zone,forecast_days:14,temperature_unit:'celsius',wind_speed_unit:'kmh',precipitation_unit:'mm',daily:daily.join(','),hourly:hourly.join(',')};
+    const url='https://api.open-meteo.com/v1/forecast?'+Object.keys(params).map(k=>encodeURIComponent(k)+'='+encodeURIComponent(params[k])).join('&');
+    const response=UrlFetchApp.fetch(url,{muteHttpExceptions:true});
+    if(response.getResponseCode()!==200) throw new Error('Forecast service unavailable.');
+    const result=parseForecast_(JSON.parse(response.getContentText()),CONFIG.WEATHER_CITY);
+    if(result.days[0].date!==today) throw new Error('Forecast dates do not match the local day.');
+    // Apps Script cache entries have a maximum size; keep the normalized
+    // payload small and never let a cache write failure hide valid forecasts.
+    try { cache.put(cacheKey,JSON.stringify(result),21600); } catch (_) {}
+    return result;
+  } catch (_) {
+    try { cache.put(retryKey,'1',300); } catch (_) {}
+    return fallback();
+  }
+}
+function parseForecast_(raw,city) {
+  if(!raw || !raw.daily || !Array.isArray(raw.daily.time) || !raw.daily.time.length) throw new Error('No forecast days received.');
+  const d=raw.daily,h=raw.hourly||{};
+  const numeric=(xs,i)=>Array.isArray(xs)&&typeof xs[i]==='number'&&Number.isFinite(xs[i])?xs[i]:null;
+  const time=(xs,i)=>Array.isArray(xs)&&typeof xs[i]==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(xs[i])?xs[i].slice(11,16):'';
+  const days=[];
+  for(let i=0;i<Math.min(14,d.time.length);i++){
+    const date=d.time[i];
+    if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+    const high=numeric(d.temperature_2m_max,i),low=numeric(d.temperature_2m_min,i);
+    if(high===null&&low===null) continue;
+    const rain=numeric(d.rain_sum,i),showers=numeric(d.showers_sum,i);
+    const day={date,code:numeric(d.weather_code,i),high,low,
+      feelsHigh:numeric(d.apparent_temperature_max,i),feelsLow:numeric(d.apparent_temperature_min,i),
+      chance:numeric(d.precipitation_probability_max,i),rain:rain===null&&showers===null?null:(rain||0)+(showers||0),
+      snow:numeric(d.snowfall_sum,i),wind:numeric(d.wind_speed_10m_max,i),gust:numeric(d.wind_gusts_10m_max,i),
+      sunrise:time(d.sunrise,i),sunset:time(d.sunset,i),uv:numeric(d.uv_index_max,i),hours:[]};
+    days.push(day);
+  }
+  const byDate=new Map(days.map(d=>[d.date,d]));
+  if(Array.isArray(h.time)) for(let i=0;i<Math.min(h.time.length,400);i++){
+    const stamp=h.time[i];if(typeof stamp!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(stamp)) continue;
+    const day=byDate.get(stamp.slice(0,10));if(!day)continue;
+    day.hours.push({time:stamp.slice(11,16),code:numeric(h.weather_code,i),temp:numeric(h.temperature_2m,i),feels:numeric(h.apparent_temperature,i),chance:numeric(h.precipitation_probability,i),wind:numeric(h.wind_speed_10m,i),humidity:numeric(h.relative_humidity_2m,i)});
+  }
+  if(!days.length) throw new Error('No usable forecast days received.');
+  return {city,days,updatedAt:new Date().toISOString(),stale:false,error:''};
+}

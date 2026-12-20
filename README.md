@@ -62,6 +62,12 @@ Perform each test on your MacBook, then on the Hearth in Firefox.
 
 Leave the existing Family Calendar APK pointing at Aurora Deck until these checks pass. We can then update only the APK's target URL, retaining its floating Home button. There is no firmware, root, or ADB requirement to test the web prototype.
 
+## Detailed weather forecast
+
+Tap the current weather card to open up to 14 forecast days (today plus the next 13). Tap a day for daily high/low, feels-like range, highest hourly precipitation chance, predicted rain/snow totals, wind/gusts, sunrise/sunset, UV and hourly conditions, temperature, precipitation probability, wind and humidity. Previous/Next changes the selected day; All days returns to the overview. Forecast data is from [Open-Meteo](https://open-meteo.com/), using its non-commercial API with attribution. Current conditions are still from Environment Canada. Long-range forecasts are inherently less certain; this is not a severe-weather warning system.
+
+The same configured city-centre coordinates and timezone are used. No household information or key is sent to the forecast provider. The forecast is fetched only when requested and cached for 30 minutes, with an older forecast available for up to six hours if the cache retains it. Failures are isolated: calendar, chores, notes and slideshow continue working. There are no new OAuth scopes, database tables or setup steps for this feature. Sample forecasts in the standalone demo are clearly labeled and should never be treated as live data.
+
 ## Family photo slideshow
 
 Open **Photos** from the family's normal dashboard URL on any authenticated phone, computer or Hearth. Choose **Add photos**, select multiple images, and wait for the completion message. Uploads are resized to JPEGs of at most 600 KB; thumbnails are generated separately. Unsupported formats (including HEIC on some browsers) are reported individually. The gallery supports 100 active photos. Remove hides a picture from the gallery but retains the private Drive copy. The Slideshow sheet and Family Calendar — Slideshow Drive folder are created lazily, using the same existing permissions. Do not publish that folder or change the access key.
@@ -85,7 +91,7 @@ The PWA service worker caches only the GitHub-hosted static shell, never private
 - tests/core.cjs — local Node tests (no deps)
 - tests/smoke.cjs — browser smoke-test script (requires Node Playwright and installed Chromium, set CHROMIUM_PATH if needed)
 
-Core tests cover JS syntax, demo data persistence, duplicate chore ID handling, member assignment, sticky notes, example weather parsing, wrong-key rejection and sheet formula protection. Slideshow tests exercise a mock Sheets/Drive backend and the browser-only data APIs. Live Apps Script slideshow upload, iOS and Hearth rendering of this update still require verification. To run tests locally: `node tests/core.cjs`; optional `node tests/smoke.cjs` after installing Playwright and Chromium.
+Core tests cover JS syntax, demo data persistence, duplicate chore ID handling, member assignment, sticky notes, example weather parsing, wrong-key rejection and sheet formula protection. Run `node tests/forecast.cjs` for forecast parsing, request, cache and fallback checks. The actual Open-Meteo response and live Apps Script rendering still require testing. Slideshow tests exercise a mock Sheets/Drive backend and the browser-only data APIs. Live Apps Script slideshow upload, iOS and Hearth rendering of this update still require verification. To run tests locally: `node tests/core.cjs`; optional `node tests/smoke.cjs` after installing Playwright and Chromium.
 
 References:
 - https://developers.google.com/apps-script/guides/web
