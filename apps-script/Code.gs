@@ -177,9 +177,7 @@ function getDashboard(key, includePhoto, knownPhotoIds, separateCalendar) {
   const profileRow = s.profile.getRange(2,1,1,2).getValues()[0];
   const name = String(profileRow[0] || 'Family');
   const photoId = String(profileRow[1] || '');
-  const chores = rows_(s.chores).map(r => ({
-    id: String(r[0]), title: String(r[1]), done: r[2] === true, memberId: String(r[4] || '')
-  }));
+  const chores = readChores_(s);
   let photo = null, photoError = '';
   if (includePhoto === true && photoId) {
     try {
@@ -229,30 +227,174 @@ function getDashboard(key, includePhoto, knownPhotoIds, separateCalendar) {
   };
 }
 
-function addChore(key, requestId, title, memberId = '') {
-  const p = authorized_(key);
-  if (typeof requestId !== 'string' || !/^[a-f0-9-]{32,36}$/i.test(requestId)) throw new Error('Invalid request ID.');
-  const clean = text_(title, 120);
-  const s = ensureTables_(sheets_(p));
-  return locked_(() => {
-    checkMember_(s, memberId);
-    const sheet = s.chores;
-    const rows = rows_(sheet);
-    if (rows.some(r => String(r[0]) === requestId)) return {ok:true};
-    if (rows.length >= 500) throw new Error('Prototype limit of 500 chores reached.');
-    sheet.appendRow([requestId, safeCell_(clean), false, new Date(), memberId]);
+// Each completed occurrence stays in Chores as history. Recurrences get
+// a separate, dated next occurrence; no timer or daily trigger is needed.
+const CHORE_HEADERS=['Repeat days','Due date','Rotation IDs','Series ID','Archived','Completed by ID','Completed by name','Next occurrence ID'];
+function choreSheet_(s){
+  const sh=s.chores;
+  const ready=()=>{const h=sh.getRange(1,6,1,8).getValues()[0];return CHORE_HEADERS.every((v,i)=>h[i]===v);};
+  if(ready())return sh;
+  return locked_(()=>{
+    const h=sh.getRange(1,6,1,8).getValues()[0];
+    if(h.some((v,i)=>v&&v!==CHORE_HEADERS[i]))throw new Error('Unexpected extra Chores columns. Check the spreadsheet before upgrading.');
+    sh.getRange(1,6,1,8).setValues([CHORE_HEADERS]);
+    sh.getRange('G:I').setNumberFormat('@');sh.getRange('K:M').setNumberFormat('@');
+    return sh;
+  });
+}
+function choreToday_(){return Utilities.formatDate(new Date(),CONFIG.TIME_ZONE,'yyyy-MM-dd');}
+function chorePeople_(s,includeArchived=false){
+  return new Map(rows_(members_(s),4).filter(r=>r[0]&&(includeArchived||r[3]!==true)).map(r=>[String(r[0]),String(r[1]||'')]));
+}
+function choreRotation_(raw){return String(raw||'').split(',').filter(id=>validId_(id)).filter((id,i,a)=>a.indexOf(id)===i);}
+function choreDate_(raw,sh){return mealRowDate_(raw,sh.getParent().getSpreadsheetTimeZone());}
+function choreRecord_(r,sh,people){
+  const done=r[2]===true,memberId=String(r[4]||''),repeatDays=Number(r[5])||0;
+  let updated='';
+  try{const d=new Date(r[3]);if(Number.isFinite(d.getTime()))updated=d.toISOString();}catch(_){}
+  return {id:String(r[0]),title:String(r[1]||''),done,updated,memberId,repeatDays:repeatDays>=1&&repeatDays<=365?repeatDays:0,
+    due:choreDate_(r[6],sh),rotation:choreRotation_(r[7]),seriesId:String(r[8]||''),
+    completedById:done?String(r[10]||memberId):'',completedByName:done?String(r[11]||people.get(String(r[10]||memberId))||''):'',
+    nextId:String(r[12]||'')};
+}
+function choreNextId_(id){
+  // Deterministic ID means retries never create duplicate occurrences.
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,'chore-next:'+id,Utilities.Charset.UTF_8).slice(0,16).map(b=>(b&255).toString(16).padStart(2,'0')).join('');
+}
+function activeChoreRows_(sh){
+  const rows=rows_(sh,13),orphans=new Set();
+  // An interrupted write can append the next occurrence before completing
+  // its predecessor. Never display that speculative successor as active.
+  for(const r of rows)if(r[0]&&r[9]!==true&&r[2]!==true&&Number(r[5])>0)orphans.add(choreNextId_(String(r[0])));
+  return rows.filter(r=>r[0]&&r[9]!==true&&!orphans.has(String(r[0])));
+}
+function readChores_(s){
+  const sh=choreSheet_(s),people=chorePeople_(s,true),active=chorePeople_(s);
+  const rows=activeChoreRows_(sh),byId=new Map(rows.map(r=>[String(r[0]),r]));
+  return rows.map(r=>{
+    const c=choreRecord_(r,sh,people);
+    if(c.done){const next=byId.get(c.nextId);c.canUndo=!c.repeatDays||!!(next&&next[2]!==true);}
+    else if(c.rotation.length){
+      c.rotation=c.rotation.filter(id=>active.has(id));
+      if(!c.rotation.includes(c.memberId))c.memberId=c.rotation[0]||'';
+    }
+    return c;
+  });
+}
+function choreOptions_(s,memberId,options){
+  const people=chorePeople_(s),repeatDays=options?.repeatDays==null?0:options.repeatDays;
+  if(!Number.isInteger(repeatDays)||repeatDays<0||repeatDays>365)throw new Error('Choose an interval of 1–365 days.');
+  let due='',rotation=[];
+  if(repeatDays){
+    due=calendarDate_(options.due||choreToday_());
+    const ids=options.rotation||[];
+    if(!Array.isArray(ids)||ids.length>24||new Set(ids).size!==ids.length||ids.some(id=>!people.has(id)))throw new Error('Choose existing family members for the rotation.');
+    if(ids.length===1)throw new Error('Choose at least two people to rotate, or use a fixed assignment.');
+    rotation=ids;
+    if(rotation.length&&!rotation.includes(memberId))throw new Error('Choose who starts the rotation.');
+  }
+  if(memberId!==''&&!people.has(memberId))throw new Error('Choose an existing family member.');
+  return {memberId,repeatDays,due,rotation};
+}
+function choreNextDue_(due,interval,today){
+  const elapsed=Math.max(0,Math.floor((mealDate_(today)-mealDate_(due))/86400000));
+  return calendarShift_(due,(Math.floor(elapsed/interval)+1)*interval);
+}
+function addChore(key,requestId,title,memberId='',options=null){
+  const p=authorized_(key);if(!validId_(requestId))throw new Error('Invalid request ID.');
+  const clean=text_(title,120),s=ensureTables_(sheets_(p)),sh=choreSheet_(s);
+  return locked_(()=>{
+    const rows=rows_(sh,13);
+    if(rows.some(r=>String(r[0])===requestId))return {ok:true,id:requestId};
+    if(rows.filter(r=>r[0]&&r[2]!==true&&r[9]!==true).length>=500)throw new Error('There are too many active chores.');
+    const c=choreOptions_(s,memberId,options);
+    sh.appendRow([requestId,safeCell_(clean),false,new Date(),c.memberId,c.repeatDays,c.due,c.rotation.join(','),c.repeatDays?requestId:'',false,'','','']);
+    return {ok:true,id:requestId};
+  });
+}
+function updateChore(key,id,title,memberId,options){
+  const p=authorized_(key);if(!validId_(id))throw new Error('Invalid chore.');
+  const clean=text_(title,120),s=ensureTables_(sheets_(p)),sh=choreSheet_(s);
+  return locked_(()=>{
+    const rows=rows_(sh,13),i=rows.findIndex(r=>String(r[0])===id&&r[9]!==true);
+    if(i<0||rows[i][2]===true)throw new Error('Only pending chores can be edited.');
+    const c=choreOptions_(s,memberId,options),series=c.repeatDays?(String(rows[i][8]||'')||id):'';
+    // Discard a speculative successor from an interrupted completion.
+    const child=rows.findIndex(r=>String(r[0])===choreNextId_(id)&&r[2]!==true&&r[9]!==true);
+    if(child>=0)sh.getRange(child+2,10).setValue(true);
+    sh.getRange(i+2,2,1,12).setValues([[safeCell_(clean),false,new Date(),c.memberId,c.repeatDays,c.due,c.rotation.join(','),series,false,'','','']]);
     return {ok:true};
   });
 }
-
-function setChoreDone(key, id, done) {
-  const p = authorized_(key);
-  if (typeof done !== 'boolean' || typeof id !== 'string') throw new Error('Invalid chore.');
-  return locked_(() => {
-    const sheet = sheets_(p).chores;
-    const i = rows_(sheet).findIndex(r => String(r[0]) === id);
-    if (i < 0) throw new Error('Chore not found.');
-    sheet.getRange(i+2,3,1,2).setValues([[done,new Date()]]);
+function setChoreDone(key,id,done,completedBy){
+  const p=authorized_(key);if(!validId_(id)||typeof done!=='boolean')throw new Error('Invalid chore.');
+  const s=ensureTables_(sheets_(p)),sh=choreSheet_(s);
+  return locked_(()=>{
+    const rows=rows_(sh,13),i=rows.findIndex(r=>String(r[0])===id&&r[9]!==true);
+    if(i<0)throw new Error('Chore not found.');
+    const r=rows[i],people=chorePeople_(s),c=choreRecord_(r,sh,people),today=choreToday_();
+    if(c.done===done)return {ok:true};
+    const nextId=c.repeatDays?choreNextId_(id):'';
+    const nextIndex=nextId?rows.findIndex(row=>String(row[0])===nextId):-1;
+    if(!done){
+      if(c.repeatDays){
+        if(nextIndex<0||rows[nextIndex][2]===true||rows[nextIndex][9]===true)throw new Error('The next occurrence has already been completed or removed. This completion cannot be undone.');
+      }
+      sh.getRange(i+2,3,1,2).setValues([[false,new Date()]]);
+      sh.getRange(i+2,11,1,3).setValues([['','','']]);
+      if(c.repeatDays)sh.getRange(nextIndex+2,10).setValue(true);
+      return {ok:true};
+    }
+    if(c.repeatDays&&(!c.due||c.due>today))throw new Error('This chore is not due yet.');
+    const rotation=c.rotation,available=rotation.filter(member=>people.has(member));
+    let current=c.memberId;
+    if(rotation.length&&!available.includes(current))current=available[0]||'';
+    if(!people.has(current))current='';
+    const person=completedBy===undefined?current:completedBy;
+    if(typeof person!=='string'||(person!==''&&!people.has(person)))throw new Error('Choose an existing family member.');
+    if(c.repeatDays){
+      // Use the original rotation order, skipping any removed members.
+      let nextMember=current;
+      if(rotation.length){
+        const index=rotation.indexOf(current);
+        nextMember='';
+        for(let step=1;step<=rotation.length;step++){
+          const candidate=rotation[(index+step)%rotation.length];
+          if(people.has(candidate)){nextMember=candidate;break;}
+        }
+      }
+      const due=choreNextDue_(c.due,c.repeatDays,today);
+      const line=[nextId,safeCell_(c.title),false,new Date(),nextMember,c.repeatDays,due,available.join(','),c.seriesId||id,false,'','',''];
+      if(nextIndex<0)sh.appendRow(line);
+      else if(rows[nextIndex][2]===true)throw new Error('The next occurrence is already completed.');
+      else sh.getRange(nextIndex+2,1,1,13).setValues([line]);
+      // The successor is durable before the predecessor moves to history.
+      SpreadsheetApp.flush();
+    }
+    sh.getRange(i+2,3,1,11).setValues([[true,new Date(),current,c.repeatDays,c.due,c.rotation.join(','),c.seriesId,false,person,safeCell_(people.get(person)||''),nextId]]);
+    return {ok:true};
+  });
+}
+function archiveChore(key,id){
+  const p=authorized_(key);if(!validId_(id))throw new Error('Invalid chore.');
+  const s=ensureTables_(sheets_(p)),sh=choreSheet_(s);
+  return locked_(()=>{
+    const rows=rows_(sh,13),i=rows.findIndex(r=>String(r[0])===id);
+    if(i<0||rows[i][9]===true)return {ok:true};
+    if(rows[i][2]!==true&&Number(rows[i][5])>0){
+      const child=rows.findIndex(r=>String(r[0])===choreNextId_(id)&&r[2]!==true&&r[9]!==true);
+      if(child>=0)sh.getRange(child+2,10).setValue(true);
+    }
+    sh.getRange(i+2,10).setValue(true);
+    return {ok:true};
+  });
+}
+function clearCompletedChores(key,memberId=''){
+  const p=authorized_(key);if(typeof memberId!=='string'||(memberId&&!validId_(memberId)))throw new Error('Invalid person.');
+  const s=ensureTables_(sheets_(p)),sh=choreSheet_(s);
+  return locked_(()=>{
+    const rows=rows_(sh,13);
+    if(rows.length)sh.getRange(2,10,rows.length,1).setValues(rows.map(r=>[r[9]===true||(r[2]===true&&(!memberId||String(r[10]||r[4]||'')===memberId))]));
     return {ok:true};
   });
 }
@@ -312,13 +454,14 @@ function archiveMember(key, memberId) {
     return {ok:true};
   });
 }
-function assignChore(key, choreId, memberId) {
-  const p=authorized_(key), s=ensureTables_(sheets_(p));
-  if(!validId_(choreId)) throw new Error('Invalid chore.');
+function assignChore(key,choreId,memberId){
+  const p=authorized_(key),s=ensureTables_(sheets_(p)),sh=choreSheet_(s);
+  if(!validId_(choreId))throw new Error('Invalid chore.');
   return locked_(()=>{
     checkMember_(s,memberId);
-    const sh=s.chores, i=rows_(sh).findIndex(r=>String(r[0])===choreId);
-    if(i<0) throw new Error('Chore not found.');
+    const rows=rows_(sh,13),i=rows.findIndex(r=>String(r[0])===choreId&&r[9]!==true);
+    if(i<0)throw new Error('Chore not found.');
+    if(choreRotation_(rows[i][7]).length)throw new Error('Edit the rotation in the chore editor.');
     sh.getRange(i+2,5).setValue(memberId);
     return {ok:true};
   });

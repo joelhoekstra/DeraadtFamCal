@@ -72,9 +72,12 @@ async function run(){
   await page.locator('#layoutSave').click();
   await page.locator('#settingsClose').click();
   assert.equal(await page.locator('#sectionNotes').isVisible(),true);
-  await page.locator('#choreTitle').fill('Water the plants');
   await page.locator('#addButton').click();
+  await page.locator('#choreTitle').fill('Water the plants');
+  await page.locator('#choreSave').click();
   await page.getByRole('button',{name:'Complete: Water the plants'}).click();
+  await page.locator('#completeSave').click();
+  await page.locator('#completedChores summary').click();
   await page.getByRole('button',{name:'Mark incomplete: Water the plants'}).waitFor();
   await page.locator('#settingsButton').click();
   await page.locator('#editProfile').click();
@@ -92,8 +95,9 @@ async function run(){
   await page.locator('#saveProfile').click();
   await page.locator('#profileDialog').waitFor({state:'hidden'});
   await page.getByRole('button',{name:'Taylor',exact:true}).locator('img').waitFor();
-  await page.locator('#choreTitle').fill('Taylor chore');
   await page.locator('#addButton').click();
+  await page.locator('#choreTitle').fill('Taylor chore');
+  await page.locator('#choreSave').click();
   await page.getByRole('button',{name:'Complete: Taylor chore'}).waitFor();
   assert.equal(await page.getByRole('button',{name:'Mark incomplete: Water the plants'}).count(),0);
   await page.locator('#addNote').click();
@@ -121,6 +125,7 @@ async function run(){
   await page.getByRole('button',{name:'Bring lunch and shoes'}).waitFor();
   await page.getByText('Sample weather · demo').waitFor();
   assert.equal(await page.locator('#personName').textContent(),'Test household');
+  await page.locator('#completedChores summary').click();
   assert.equal(await page.getByRole('button',{name:'Mark incomplete: Water the plants'}).count(),1);
   await page.setViewportSize({width:390,height:844});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

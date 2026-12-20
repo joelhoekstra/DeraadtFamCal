@@ -34,6 +34,7 @@
 
     .section-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.section-toggle{min-height:40px;width:40px;padding:0!important;font-size:1.25rem;flex-shrink:0;color:var(--muted);background:transparent}.section-collapsed .heading{margin-bottom:0}.calendar-card{grid-column:1/-1}.calendar-view-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:4px;background:#edf1ed;border-radius:12px;margin-bottom:12px}.calendar-view-tabs button{background:transparent;border:0;min-height:44px;padding:7px}.calendar-view-tabs button[aria-pressed=true]{background:white;color:var(--accent);box-shadow:0 1px 4px #16342d18}.calendar-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.calendar-nav strong{flex:1;text-align:center;font-size:.95rem}.calendar-nav button{min-height:42px;padding:6px 12px}.calendar-weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:.72rem;color:var(--muted);margin:4px 0}.calendar-days{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.calendar-days[data-view=three]{grid-template-columns:repeat(3,minmax(0,1fr))}.calendar-days .day{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;min-height:86px;text-align:left;gap:3px;padding:8px 6px;border:1px solid transparent;overflow:hidden;min-width:0}.calendar-days .day.selected{border-color:var(--accent);background:var(--light);color:var(--ink)}.calendar-days .day.today .cal-number{background:var(--accent);color:white;border-radius:50%;width:27px;height:27px;display:grid;place-items:center}.calendar-days .day.other-month{opacity:.54}.cal-day-head{display:flex;align-items:center;gap:4px;justify-content:space-between;color:var(--muted);font-size:.74rem}.cal-number{font-weight:750;color:var(--ink);font-size:1.05rem}.cal-preview{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.72rem;line-height:1.35;font-weight:650;padding:3px 4px;border-radius:4px;background:#dfebe4;color:var(--ink);max-width:100%}.cal-more{color:var(--muted);font-size:.68rem}.calendar-days[data-view=month] .day{min-height:70px;border-radius:7px}.calendar-days[data-view=three] .day{min-height:108px;padding:12px}.calendar-days[data-view=three] .cal-preview{font-size:.85rem}.calendar-agenda{margin:20px 0 0}.event{width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;min-height:50px;font-weight:400}.event .event-title{display:block}.event .event-location{color:var(--muted);font-size:.8rem;font-weight:400;margin-top:4px}.cal-notice{font-size:.82rem;color:var(--amber);padding:10px 0}.event-date-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-width:0}.event-date-fields>div{min-width:0}.event-date-fields input{min-width:0;width:100%}.event-dialog{max-height:calc(100vh - 24px);overflow:auto}.layout-row{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}.layout-row label{margin:0;font-size:.9rem}.layout-row select{width:145px;max-width:52%}
     @media(max-width:540px){.calendar-days{gap:3px}.calendar-days .day{padding:5px 3px;min-height:70px}.calendar-days[data-view=month] .day{min-height:58px}.calendar-days[data-view=week] .cal-preview,.calendar-days[data-view=month] .cal-preview{font-size:.64rem;padding:2px 1px}.cal-day-head{flex-direction:column;gap:0;align-items:center;font-size:.62rem}.calendar-days[data-view=month] .cal-day-head{align-items:flex-start}.calendar-nav{gap:4px}.calendar-nav button{padding:5px 9px}.calendar-nav strong{font-size:.82rem}.event-date-fields{gap:6px}.event-date-fields input{font-size:.87rem;padding:8px 5px}.section-toggle{width:36px;min-height:36px}.calendar-card .heading button{min-height:40px;padding:6px 10px}}
+      .chore-info{flex:1;min-width:0;text-align:left;background:transparent;border:0;padding:8px 4px}.chore-info strong,.history-info strong{display:block;overflow-wrap:anywhere}.chore-info small,.history-info small{display:block;font-size:.76rem;color:var(--muted);font-weight:500;margin-top:4px}.chore-info:hover{background:var(--light)}.chore-details{border-top:1px solid var(--line);margin-top:14px}.chore-details summary{cursor:pointer;min-height:48px;padding:14px 0;font-weight:650;color:var(--muted)}.history-info{flex:1;min-width:0}.history-info strong{text-decoration:line-through;color:var(--muted)}.history-row{gap:8px}.history-row button,.history-tools button{font-size:.78rem;min-height:42px;padding:8px 10px}.history-tools{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}.chore-schedule{display:grid;grid-template-columns:1fr 1fr;gap:10px}.chore-schedule>*{min-width:0}#choreRotationPeople{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:4px}#choreRotationPeople label{margin:4px 0;min-height:36px;padding:4px}#choreRotationPeople input{accent-color:var(--accent)}#choreDialog{max-height:calc(100vh - 24px);overflow:auto}#choreDialog select,#completeDialog select{font:inherit}.history-row button{flex-shrink:0}@media(max-width:380px){.history-row{flex-wrap:wrap}.history-info{flex-basis:100%}.chore-schedule{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
@@ -69,18 +70,33 @@
       </section>
       <section id="sectionMeals" class="card meal-card"><div class="heading"><h2 id="mealSummaryHeading">Today's meals</h2><div class="meal-actions"><button id="planMeals" type="button">Plan meals</button><button id="shoppingButton" type="button">Shopping list</button><button id="toggleMeals" class="section-toggle" type="button" aria-label="Collapse meals">−</button></div></div><div id="bodyMeals"><div id="mealSummary" class="meal-summary"></div></div></section>
       <section id="sectionChores" class="card">
-        <div class="heading"><h2 id="choreHeading">Chores</h2><div class="section-actions"><span id="progress"></span><button id="toggleChores" class="section-toggle" type="button" aria-label="Collapse chores">−</button></div></div>
+        <div class="heading"><h2 id="choreHeading">Chores</h2><div class="section-actions"><span id="progress"></span><button id="addButton" class="primary" type="button">+ Chore</button><button id="toggleChores" class="section-toggle" type="button" aria-label="Collapse chores">−</button></div></div>
         <div id="bodyChores"><div id="chores"></div>
-        <form id="addForm" class="add">
-          <input id="choreTitle" class="field" placeholder="Add a chore" maxlength="120" aria-label="New chore" required>
-          <select id="choreMember" class="field" aria-label="Assign chore to"></select>
-          <button class="primary" id="addButton" type="submit">Add</button>
-        </form></div>
+          <details id="upcomingChores" class="chore-details" hidden><summary id="upcomingChoresSummary">Upcoming chores</summary><div id="upcomingChoreList"></div></details>
+          <details id="completedChores" class="chore-details"><summary id="completedChoresSummary">Completed chores (0)</summary><div id="completedChoreList"></div><div class="history-tools"><button id="moreCompletedChores" type="button" hidden>Show more</button><button id="clearCompletedChores" class="danger" type="button" hidden>Clear completed</button></div></details>
+        </div>
       </section>
     </div>
     <section id="sectionNotes" class="card notes-card"><div class="heading"><h2>Sticky notes</h2><div class="section-actions"><button id="addNote">+ Add note</button><button id="toggleNotes" class="section-toggle" type="button" aria-label="Collapse sticky notes">−</button></div></div><div id="bodyNotes"><div id="notes" class="notes-grid"></div></div></section>
     <footer class="footer quiet-footer"><span id="saved" class="sub"></span><button id="settingsButton" type="button">Settings</button></footer>
   </main>
+  <dialog id="choreDialog">
+    <h2 id="choreDialogTitle">Add chore</h2>
+    <form id="addForm">
+      <label for="choreTitle">Chore</label><input id="choreTitle" class="field" maxlength="120" placeholder="e.g. Dishes" required>
+      <label class="auto-check"><input id="choreRepeat" type="checkbox">Repeat chore</label>
+      <div id="choreRepeatFields" hidden>
+        <div class="chore-schedule"><div><label for="choreInterval">Repeat every (days)</label><input id="choreInterval" class="field" type="number" min="1" max="365" value="1" step="1"></div><div><label for="choreDue">Next due date</label><input id="choreDue" type="date" class="field" min="2000-01-01" max="2100-12-31"></div></div>
+        <label class="auto-check"><input id="choreRotate" type="checkbox">Rotate among selected people</label>
+        <div id="choreRotationFields" hidden><div id="choreRotationPeople"></div><p id="choreRotationHint"></p></div>
+        <p>Overdue chores stay assigned until completed. The next occurrence follows the set interval.</p>
+      </div>
+      <label id="choreMemberLabel" for="choreMember">Assigned to</label><select id="choreMember" class="field"></select>
+      <div id="choreError" class="error" role="alert"></div>
+      <div class="actions"><button id="choreSave" class="primary" type="submit">Save chore</button><button id="choreCancel" type="button">Cancel</button><button id="choreRemove" class="danger" type="button" hidden>Remove chore</button></div>
+    </form>
+  </dialog>
+  <dialog id="completeDialog"><h2>Who completed it?</h2><p id="completeChoreName"></p><form id="completeForm"><label for="completePerson">Person</label><select id="completePerson" class="field"></select><div id="completeError" class="error" role="alert"></div><div class="actions"><button id="completeSave" class="primary" type="submit">Complete</button><button id="completeCancel" type="button">Cancel</button></div></form></dialog>
   <dialog id="settingsDialog" class="settings-dialog"><div class="meal-dialog-top"><h2>Settings</h2><button id="settingsClose" type="button">Done</button></div><div class="settings-actions"><button id="editProfile" type="button">Edit household</button><button id="settingsLayout" type="button">Display layout</button><button id="settingsPhotos" type="button">Photos &amp; slideshow</button><button id="settingsRefresh" type="button">Refresh calendar</button><button id="logout" type="button">Disconnect this device</button></div></dialog>
   <dialog id="layoutDialog" class="settings-dialog">
     <div class="meal-dialog-top"><h2>Display layout</h2><button id="layoutCancel" type="button">Cancel</button></div>
@@ -170,7 +186,7 @@
   const demoKey = 'family-calendar-poc-demo-v1';
   let key = '', data = null, selected = '', selectedPhoto = null, photoCacheId = '', photoCache = null;
   let connected = false, busy = false, syncing = false, frameReady = false, intervalId;
-  let pendingChore = null, generation = 0, photoBusy = false;
+  let generation = 0, photoBusy = false;
   const memberPhotos=new Map();
   let selectedMember='', editingMember=null, editingNote=null, weatherState=null,weatherBusy=false,weatherRequested=false;
   let forecastState=null,forecastBusy=false,forecastSelected='',forecastRequest=0;
@@ -215,7 +231,7 @@
   function syncClock(){const now=new Date();$('clock').textContent=fmt(now,{hour:'numeric',minute:'2-digit',hour12:true});$('date').textContent=fmt(now,{weekday:'long',month:'long',day:'numeric'});$('slideClock').textContent=$('clock').textContent;}
   syncClock();setInterval(syncClock,15000);
   function newEl(tag,text,cls){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;}
-  function disableActions(){const disabled=busy||syncing||!connected;const period=currentPeriod();$('addEvent').disabled=!connected||eventSaving||calState?.from!==period.from||calState?.to!==period.to;for(const id of ['addButton','editProfile','editMember','addNote','noteSave','noteArchive','archiveMember'])$(id).disabled=disabled; $('saveProfile').disabled=disabled||photoBusy;document.querySelectorAll('.check,.assignment,.member-add,.sticky').forEach(el=>el.disabled=disabled);}
+  function disableActions(){const disabled=busy||syncing||!connected;const period=currentPeriod();$('addEvent').disabled=!connected||eventSaving||calState?.from!==period.from||calState?.to!==period.to;for(const id of ['addButton','editProfile','editMember','addNote','noteSave','noteArchive','archiveMember','choreSave','choreRemove','completeSave','clearCompletedChores'])$(id).disabled=disabled; $('saveProfile').disabled=disabled||photoBusy;document.querySelectorAll('.check,.assignment,.member-add,.sticky,.chore-action').forEach(el=>el.disabled=disabled);}
   function avatar(name,photo){const a=newEl('div',undefined,'avatar');if(photo){const img=newEl('img');img.src=photo;img.alt='';a.append(img);}else a.textContent=(name||'?').trim().slice(0,1).toUpperCase();return a;}
   function renderMembers(){
     const members=data.members||[];
@@ -225,7 +241,7 @@
     for(const m of [all,...members]){
       const b=newEl('button',undefined,'member-tile');b.type='button';b.setAttribute('aria-pressed',String(m.id===selectedMember));
       const a=avatar(m.name,m.id?memberPhotos.get(m.photoId):photoCacheId===data.photoId?photoCache:null);if(!m.id)a.id='avatar';
-      b.append(a,newEl('span',m.name));b.onclick=()=>{selectedMember=m.id;$('choreMember').value=m.id;render();};list.append(b);
+      b.append(a,newEl('span',m.name));b.onclick=()=>{selectedMember=m.id;historyLimit=30;render();};list.append(b);
     }
     const add=newEl('button',undefined,'member-tile member-add');add.id='addMember';add.type='button';add.append(newEl('div','+','avatar'),newEl('span','Add person'));add.onclick=()=>openProfile({id:id(),name:'',photoId:''},true);list.append(add);list.scrollLeft=scroll;
     const member=members.find(m=>m.id===selectedMember);$('editMember').hidden=!member;$('editMember').textContent=member?'Edit '+member.name:'Edit person';
@@ -576,16 +592,7 @@
     if(!data)return;
     renderMembers();renderNotes();renderWeather();
     renderCalendar();renderMealSummary();applyLayout();
-    const chores=$('chores');chores.replaceChildren();
-    const visible=data.chores.filter(c=>!selectedMember||c.memberId===selectedMember);
-    $('progress').textContent=visible.filter(c=>c.done).length+' of '+visible.length+' done';
-    if(!visible.length)chores.append(newEl('p','No chores yet.','empty'));
-    const previous=$('choreMember').value;assignmentOptions($('choreMember'),selectedMember||((data.members||[]).some(m=>m.id===previous)?previous:''));
-    for(const c of visible){
-      const row=newEl('div',undefined,'chore'+(c.done?' done':''));const b=newEl('button','✓','check');
-      b.type='button';b.setAttribute('aria-label',(c.done?'Mark incomplete: ':'Complete: ')+c.title);b.setAttribute('aria-pressed',String(c.done));
-      b.onclick=()=>mutate('setChoreDone',[c.id,!c.done]);const assign=newEl('select',undefined,'assignment');assign.setAttribute('aria-label','Assign '+c.title);assignmentOptions(assign,c.memberId||'');assign.onchange=()=>mutate('assignChore',[c.id,assign.value]);row.append(b,newEl('span',c.title),assign);chores.append(row);
-    }
+    renderChores();
     $('saved').textContent=(live?'Last synced ':'Demo · saved locally · ')+fmt(new Date(data.now),{hour:'numeric',minute:'2-digit'});
     disableActions();
   }
@@ -632,11 +639,102 @@
     }finally{busy=false;disableActions();}
   }
   $('refresh').onclick=()=>{if(!busy)refresh(true).then(ok=>{if(ok)updateWeather();});};
+  let editingChore=null, completingChore=null, historyLimit=30;
+  function chorePerson(person){return (data.members||[]).find(m=>m.id===person)?.name|| (person?'Former profile':'Unassigned');}
+  function choreRepeatLabel(c){return c.repeatDays?(c.repeatDays===1?'Daily':'Every '+c.repeatDays+' days')+(c.rotation?.length>1?' · Rotating':''):'';}
+  function renderChores(){
+    const today=dateKey(new Date()), all=data.chores||[];
+    const pending=all.filter(c=>!c.done&&(!selectedMember||c.memberId===selectedMember));
+    const active=pending.filter(c=>!c.due||c.due<=today),upcoming=pending.filter(c=>c.due>today).sort((a,b)=>a.due.localeCompare(b.due));
+    const completed=all.filter(c=>c.done&&(!selectedMember||(c.completedById||c.memberId)===selectedMember)).sort((a,b)=>String(b.updated||'').localeCompare(String(a.updated||'')));
+    $('progress').textContent=active.length+' open';
+    for(const [box,list,future] of [[$('chores'),active,false],[$('upcomingChoreList'),upcoming,true]]){
+      box.replaceChildren();
+      if(!list.length&&!future)box.append(newEl('p','No chores due.','empty'));
+      for(const c of list){
+        const row=newEl('div',undefined,'chore');
+        if(!future){const b=newEl('button','✓','check');b.type='button';b.setAttribute('aria-label','Complete: '+c.title);b.setAttribute('aria-pressed','false');b.onclick=()=>completeChore(c);row.append(b);}
+        const info=newEl('button',undefined,'chore-info chore-action');info.type='button';info.setAttribute('aria-label','Edit: '+c.title);info.onclick=()=>openChore(c);
+        info.append(newEl('strong',c.title),newEl('small',[chorePerson(c.memberId),choreRepeatLabel(c),c.due?(future?'Due '+fmt(dayAt(c.due),{month:'short',day:'numeric'}):c.due<today?'Overdue':'Due today'):''].filter(Boolean).join(' · ')));
+        row.append(info);box.append(row);
+      }
+    }
+    $('upcomingChores').hidden=!upcoming.length;$('upcomingChoresSummary').textContent='Upcoming chores ('+upcoming.length+')';
+    $('completedChoresSummary').textContent='Completed chores ('+completed.length+')';$('clearCompletedChores').hidden=!completed.length;
+    const history=$('completedChoreList');history.replaceChildren();
+    if(!completed.length)history.append(newEl('p','No completed chores.','empty'));
+    for(const c of completed.slice(0,historyLimit)){
+      const row=newEl('div',undefined,'chore history-row'),info=newEl('div',undefined,'history-info');
+      const date=c.updated?fmt(new Date(c.updated),{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+      info.append(newEl('strong',c.title),newEl('small',[c.completedByName||((c.completedById||c.memberId)?chorePerson(c.completedById||c.memberId):'Not specified'),date].filter(Boolean).join(' · ')));row.append(info);
+      if(c.canUndo!==false){const undo=newEl('button','Undo','chore-action');undo.type='button';undo.setAttribute('aria-label','Mark incomplete: '+c.title);undo.onclick=()=>{if(!c.repeatDays||confirm('Undo completion? The next scheduled occurrence will be removed until you complete this chore again.'))mutate('setChoreDone',[c.id,false]);};row.append(undo);}
+      const del=newEl('button','Delete','chore-action danger');del.type='button';del.setAttribute('aria-label','Delete completed: '+c.title);del.onclick=()=>{if(confirm('Remove this completed chore from history?'))mutate('archiveChore',[c.id]);};row.append(del);history.append(row);
+    }
+    $('moreCompletedChores').hidden=completed.length<=historyLimit;
+  }
+  function rotationIds(){return Array.from($('choreRotationPeople').querySelectorAll('input:checked')).map(el=>el.value);}
+  function updateChoreRotation(){
+    const repeating=$('choreRepeat').checked,rotating=repeating&&$('choreRotate').checked;
+    $('choreRepeatFields').hidden=!repeating;$('choreInterval').required=repeating;$('choreDue').required=repeating;
+    $('choreRotationFields').hidden=!rotating;
+    const select=$('choreMember'),previous=select.value,ids=rotating?rotationIds():[];
+    const members=(data.members||[]).filter(m=>!rotating||ids.includes(m.id));
+    select.replaceChildren();
+    if(!rotating){const o=newEl('option','Unassigned');o.value='';select.append(o);}
+    for(const memberId of rotating?ids:members.map(m=>m.id)){const m=members.find(x=>x.id===memberId);if(m){const o=newEl('option',m.name);o.value=m.id;select.append(o);}}
+    if(Array.from(select.options).some(o=>o.value===previous))select.value=previous;
+    $('choreMemberLabel').textContent=rotating?'Current / first person':'Assigned to';
+    const interval=Number($('choreInterval').value)||1;
+    $('choreRotationHint').textContent=ids.length>1?'Order: '+ids.map(chorePerson).join(' → ')+' · Each person gets a turn every '+(ids.length*interval)+' days.':'Select at least two people. Only those selected will take turns.';
+  }
+  function openChore(c=null){
+    if(!connected||busy||syncing)return;
+    editingChore=c?{...c,isNew:false}:{id:id(),isNew:true};
+    $('choreDialogTitle').textContent=c?'Edit chore':'Add chore';
+    $('choreTitle').value=c?.title||'';$('choreRepeat').checked=!!c?.repeatDays;
+    $('choreInterval').value=c?.repeatDays||1;$('choreDue').value=c?.due||dateKey(new Date());
+    const order=c?.rotation||[],members=data.members||[],ordered=[...order.map(x=>members.find(m=>m.id===x)).filter(Boolean),...members.filter(m=>!order.includes(m.id))];
+    $('choreRotate').checked=order.length>1;$('choreRotate').disabled=members.length<2;
+    const choices=$('choreRotationPeople');choices.replaceChildren();
+    for(const m of ordered){const l=newEl('label',undefined,'auto-check'),input=newEl('input');input.type='checkbox';input.value=m.id;input.checked=order.includes(m.id);input.onchange=updateChoreRotation;l.append(input,newEl('span',m.name));choices.append(l);}
+    updateChoreRotation();const assignee=c?c.memberId:selectedMember;
+    if(Array.from($('choreMember').options).some(x=>x.value===assignee))$('choreMember').value=assignee;
+    $('choreRemove').hidden=!c;$('choreError').textContent='';$('choreDialog').showModal();
+  }
+  async function completeChore(c){
+    if(busy||syncing||!connected)return;
+    if((data.members||[]).some(m=>m.id===c.memberId)){await mutate('setChoreDone',[c.id,true,c.memberId]);return;}
+    if(!(data.members||[]).length){await mutate('setChoreDone',[c.id,true,'']);return;}
+    completingChore=c;$('completeChoreName').textContent=c.title;
+    assignmentOptions($('completePerson'),'');$('completePerson').options[0].textContent='Not specified';
+    $('completeError').textContent='';$('completeDialog').showModal();
+  }
+  $('addButton').onclick=()=>openChore();
+  $('choreRepeat').onchange=updateChoreRotation;$('choreRotate').onchange=updateChoreRotation;$('choreInterval').oninput=updateChoreRotation;
+  $('choreCancel').onclick=()=>$('choreDialog').close();
+  $('completeCancel').onclick=()=>$('completeDialog').close();
+  $('moreCompletedChores').onclick=()=>{historyLimit+=30;renderChores();disableActions();};
+  $('clearCompletedChores').onclick=()=>{if(confirm('Remove '+(selectedMember?chorePerson(selectedMember)+'’s':'all')+' completed chores from history? Pending and recurring chores will remain.'))mutate('clearCompletedChores',[selectedMember]);};
+  $('completeForm').onsubmit=async e=>{
+    e.preventDefault();if(!completingChore||busy||syncing)return;
+    if(await mutate('setChoreDone',[completingChore.id,true,$('completePerson').value]))$('completeDialog').close();
+    else $('completeError').textContent='Completion not confirmed. Refresh before retrying.';
+  };
   $('addForm').onsubmit=async e=>{
-    e.preventDefault();const title=$('choreTitle').value.trim();if(!title||busy)return;
-    const memberId=$('choreMember').value;if(!pendingChore||pendingChore.title!==title||pendingChore.memberId!==memberId)pendingChore={id:id(),title,memberId};
-    const ok=await mutate('addChore',[pendingChore.id,title,memberId]);
-    if(ok){$('choreTitle').value='';pendingChore=null;}
+    e.preventDefault();if(!editingChore||busy||syncing)return;
+    const title=$('choreTitle').value.trim(),memberId=$('choreMember').value,repeat=$('choreRepeat').checked,rotation=repeat&&$('choreRotate').checked?rotationIds():[];
+    const opts={repeatDays:repeat?Number($('choreInterval').value):0,due:repeat?$('choreDue').value:'',rotation};
+    if(repeat&&$('choreRotate').checked&&(rotation.length<2||!rotation.includes(memberId))){$('choreError').textContent='Select at least two people and choose who starts.';return;}
+    if(!title)return;
+    if(await mutate(editingChore.isNew?'addChore':'updateChore',[editingChore.id,title,memberId,opts])){
+      const saved=data?.chores?.find(c=>c.id===editingChore.id);
+      if(saved&&saved.title===title&&saved.memberId===memberId&&(saved.repeatDays||0)===opts.repeatDays&&(saved.due||'')===opts.due&&JSON.stringify(saved.rotation||[])===JSON.stringify(rotation)){$('choreDialog').close();return;}
+    }
+    $('choreError').textContent='Save not confirmed. Refresh before retrying.';
+  };
+  $('choreRemove').onclick=async()=>{
+    if(!editingChore||!confirm(editingChore.repeatDays?'Stop this recurring chore and remove its next occurrence? Completed history will remain.':'Remove this chore?'))return;
+    if(await mutate('archiveChore',[editingChore.id]))$('choreDialog').close();else $('choreError').textContent='Removal not confirmed. Refresh before retrying.';
   };
   function openProfile(member=null,isNew=false){
     if(!connected||busy||syncing||photoBusy)return;editingMember=member?{...member,isNew}:null;$('profileLayout').hidden=!!member;selectedPhoto=null;$('profileName').value=member?member.name:data.name;$('photoInput').value='';$('photoError').textContent='';
@@ -684,8 +782,8 @@
     $('profileDialog').close();selectedPhoto=null;
   };
   function disconnect(message='Enter the access key to reconnect.'){
-    generation++;clearCalendarState();clearMealState();if($('settingsDialog').open)$('settingsDialog').close();closeForecast();forecastRequest++;forecastBusy=false;forecastState=null;forecastSelected='';$('forecastRefresh').disabled=false;stopSlideshow();clearGallery();connected=false;key='';data=null;photoCache=null;photoCacheId='';pendingChore=null;memberPhotos.clear();selectedMember='';weatherState=null;weatherRequested=false;removeStorage(storageKey);if($('noteDialog').open)$('noteDialog').close();
-    if($('profileDialog').open)$('profileDialog').close();
+    generation++;clearCalendarState();clearMealState();if($('settingsDialog').open)$('settingsDialog').close();closeForecast();forecastRequest++;forecastBusy=false;forecastState=null;forecastSelected='';$('forecastRefresh').disabled=false;stopSlideshow();clearGallery();connected=false;key='';data=null;photoCache=null;photoCacheId='';memberPhotos.clear();selectedMember='';weatherState=null;weatherRequested=false;removeStorage(storageKey);if($('noteDialog').open)$('noteDialog').close();
+    for(const name of ['profileDialog','choreDialog','completeDialog'])if($(name).open)$(name).close();
     $('app').hidden=true;$('gate').hidden=false;$('gateMessage').textContent=message;
     $('key').value='';$('loginError').textContent='';$('login').hidden=!live||!frameReady;
   }
@@ -1127,7 +1225,7 @@
   $('slideLayer').onkeydown=e=>{e.preventDefault();stopSlideshow();};
   for(const event of ['pointerdown','touchstart','keydown','wheel'])window.addEventListener(event,()=>{lastActivity=Date.now();},{passive:true});
   setInterval(()=>{
-    if(!slidesActive&&slideshowPrefs.auto&&connected&&gallery.length&&!busy&&!galleryBusy&&!document.hidden&&!$('settingsDialog').open&&!$('layoutDialog').open&&!$('eventDialog').open&&!$('mealPlannerDialog').open&&!$('mealEditDialog').open&&!$('groceryDialog').open&&!$('forecastDialog').open&&!$('galleryDialog').open&&!$('profileDialog').open&&!$('noteDialog').open&&Date.now()-lastActivity>=slideshowPrefs.idle*60000)startSlideshow();
+    if(!slidesActive&&slideshowPrefs.auto&&connected&&gallery.length&&!busy&&!galleryBusy&&!document.hidden&&!$('settingsDialog').open&&!$('layoutDialog').open&&!$('eventDialog').open&&!$('mealPlannerDialog').open&&!$('mealEditDialog').open&&!$('groceryDialog').open&&!$('forecastDialog').open&&!$('galleryDialog').open&&!$('profileDialog').open&&!$('choreDialog').open&&!$('completeDialog').open&&!$('noteDialog').open&&Date.now()-lastActivity>=slideshowPrefs.idle*60000)startSlideshow();
   },5000);
   setInterval(()=>{if(connected&&navigator.onLine&&!galleryBusy)syncGallery();},120000);
 
@@ -1231,9 +1329,39 @@
     if(!local.members)local.members=['Alex','Sam','Riley'].map(name=>({id:id(),name,photoId:'',photo:null}));
     if(!local.notes)local.notes=[{id:id(),text:'Remember the library books'},{id:id(),text:'Pizza night on Friday'}];
     if(name==='getWeather')return {city:'Chatham-Kent, ON',temp:2,condition:'Cloudy',observedAt:'',stale:false};
-    if(name==='getDashboard'){local.now=new Date().toISOString();writeStorage(demoKey,JSON.stringify(local));return local;}
-    if(name==='addChore'&&!local.chores.some(c=>c.id===args[1]))local.chores.push({id:args[1],title:args[2],done:false,memberId:args[3]||''});
-    if(name==='setChoreDone'){const chore=local.chores.find(c=>c.id===args[1]);if(chore)chore.done=args[2];}
+    if(name==='getDashboard'){
+      local.now=new Date().toISOString();writeStorage(demoKey,JSON.stringify(local));
+      return {...local,chores:local.chores.filter(c=>!c.archived).map(c=>({...c,repeatDays:c.repeatDays||0,due:c.due||'',rotation:c.rotation||[],completedById:c.done?(c.completedById||c.memberId||''):'',completedByName:c.completedByName||'',canUndo:!c.repeatDays||local.chores.some(n=>n.id===c.nextId&&!n.done&&!n.archived)}))};
+    }
+    if(name==='addChore'&&!local.chores.some(c=>c.id===args[1]))local.chores.push({id:args[1],title:args[2],done:false,memberId:args[3]||'',...(args[4]||{}),updated:new Date().toISOString()});
+    if(name==='updateChore'){const c=local.chores.find(c=>c.id===args[1]&&!c.done&&!c.archived);if(!c)throw new Error('Chore not found.');Object.assign(c,{title:args[2],memberId:args[3],...args[4]});}
+    if(name==='setChoreDone'){
+      const c=local.chores.find(c=>c.id===args[1]&&!c.archived),done=args[2],today=dateKey(new Date());
+      if(!c)throw new Error('Chore not found.');
+      if(c.done!==done){
+        const people=local.members.map(m=>m.id),rotation=(c.rotation||[]).filter(x=>people.includes(x));
+        if(done){
+          if(c.repeatDays&&c.due>today)throw new Error('This chore is not due yet.');
+          if(rotation.length&&!rotation.includes(c.memberId))c.memberId=rotation[0];
+          const who=args[3]===undefined?c.memberId:args[3];
+          c.completedById=who||'';c.completedByName=local.members.find(m=>m.id===who)?.name||'';
+          if(c.repeatDays){
+            const offset=Math.max(0,Math.floor((dayAt(today)-dayAt(c.due))/86400000));
+            const due=calendarDateShift(c.due,(Math.floor(offset/c.repeatDays)+1)*c.repeatDays);
+            const memberId=rotation.length?rotation[(rotation.indexOf(c.memberId)+1)%rotation.length]:people.includes(c.memberId)?c.memberId:'';
+            c.nextId=c.nextId||id();const next={id:c.nextId,title:c.title,memberId,done:false,repeatDays:c.repeatDays,due,rotation,archived:false,updated:new Date().toISOString()};
+            const index=local.chores.findIndex(x=>x.id===c.nextId);if(index<0)local.chores.push(next);else local.chores[index]=next;
+          }
+        }else{
+          const next=local.chores.find(x=>x.id===c.nextId);
+          if(c.repeatDays&&(!next||next.done||next.archived))throw new Error('The next occurrence has already been completed or removed.');
+          if(next)next.archived=true;c.completedById='';c.completedByName='';
+        }
+        c.done=done;c.updated=new Date().toISOString();
+      }
+    }
+    if(name==='archiveChore'){const c=local.chores.find(c=>c.id===args[1]);if(c)c.archived=true;}
+    if(name==='clearCompletedChores')for(const c of local.chores)if(c.done&&(!args[1]||(c.completedById||c.memberId)===args[1]))c.archived=true;
     if(name==='assignChore'){const c=local.chores.find(c=>c.id===args[1]);if(c)c.memberId=args[2];}
     if(name==='saveMember'){let m=local.members.find(m=>m.id===args[1]);if(!m){m={id:args[1],photoId:'',photo:null};local.members.push(m);}m.name=args[2];if(args[3]){m.photoId=id();m.photo='data:image/jpeg;base64,'+args[3];}}
     if(name==='archiveMember')local.members=local.members.filter(m=>m.id!==args[1]);

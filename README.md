@@ -96,7 +96,7 @@ Test create, edit, delete, a multi-day all-day event, change view, page to anoth
 
 ## What is deliberately not implemented
 
-Multiple family profiles and individual photos, a shared editable calendar with 3-day, week and month views, assigned/unassigned chores (add/complete, no rewards), sticky notes, local weather and a private photo slideshow are implemented. Profile pictures are uploaded to private Drive; direct Google Photos album syncing, recurrence, and multiple calendars are future work. A daily meal plan, future-date planner, optional recipe links and a shared grocery checklist are implemented. A full recipe catalogue, recipe search, and automatic ingredient scraping are not included. There is not yet background sync, robust offline editing, per-person permissions, or automatic backup; the spreadsheet and photo folder can be exported normally. Old uploads are retained so accidental profile replacement doesn't destroy the previous photo.
+Multiple family profiles and individual photos, a shared editable calendar with 3-day, week and month views, assigned/unassigned chores (add/complete, no rewards), sticky notes, local weather and a private photo slideshow are implemented. Profile pictures are uploaded to private Drive; direct Google Photos album syncing and multiple calendars are future work. A daily meal plan, future-date planner, optional recipe links and a shared grocery checklist are implemented. A full recipe catalogue, recipe search, and automatic ingredient scraping are not included. There is not yet background sync, robust offline editing, per-person permissions, or automatic backup; the spreadsheet and photo folder can be exported normally. Old uploads are retained so accidental profile replacement doesn't destroy the previous photo.
 
 The PWA service worker caches only the GitHub-hosted static shell, never private calendar responses. Apps Script's ALLOWALL framing requires clickjacking protections; the embedded page challenges its top-level origin before allowing key entry, but that is not a substitute for server-side authorization. The random household key is a simple prototype access mechanism, not enterprise authentication. A shared browser can retain that key in storage; Disconnect clears it, and rotateAccessKey_ revokes old keys. The repository contains only source code and tests, and Pages publishes only docs/. Never expose keys, calendar IDs, or private photos in its public files.
 
@@ -115,3 +115,12 @@ References:
 - https://developers.google.com/apps-script/guides/web
 - https://developers.google.com/apps-script/guides/html/communication
 - https://developers.google.com/apps-script/reference/html/x-frame-options-mode
+
+
+## Chores: completion history and rotation (V7)
+
+Tap **+ Chore** to add a one-time or repeating task. Tap an existing task's name to edit or remove it. A completed task moves out of the active list into **Completed chores**; expand it to see the person and completion time, undo a recent completion or delete history. For assigned chores completion records the assignee; unassigned chores ask who did the work. Clear completed affects the selected profile or everyone, not pending chores. Deleted tasks are archived in the private spreadsheet, so accidental removal need not destroy the original data.
+
+For a chore like dishes, choose Repeat every 1 day, enable rotation, check only the people who should take turns, and select who starts. With three selected kids, each gets a turn every third day. Repeat every 3 days instead means a new turn every 3 days (each kid every 9 days). The next occurrence appears under Upcoming chores until its due date. An overdue occurrence stays with the current person until completed; completion advances to the next person and the next scheduled date after today, without piling up missed occurrences. Removing a pending recurring task stops the series but leaves earlier completions intact. Undo is available only while the next occurrence is pending.
+
+V7 adds columns F–M to Chores on the first authorized load. Existing chore rows, keys, calendars and photos are preserved. There are no new OAuth scopes or scheduled triggers. Update Code.gs and Index.html, preserving the configuration, then deploy a new version of the existing deployment from the owner account. Before updating, back up the spreadsheet.
