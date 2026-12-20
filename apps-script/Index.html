@@ -7,12 +7,12 @@
   <meta name="color-scheme" content="light">
   <title>Family Calendar</title>
   <style>
-    :root{--paper:#f5f3ee;--ink:#1a353d;--muted:#627579;--line:#d9dfd9;--accent:#1e6e62;--light:#e4f0eb;--white:#fff;--danger:#943b32;--amber:#836125}
+    :root{--paper:#f5f3ee;--ink:#1a353d;--muted:#627579;--line:#d9dfd9;--accent:#1e6e62;--light:#e4f0eb;--white:#fff;--danger:#943b32;--amber:#836125;--surface:#f8f9f6;--surface-alt:#edf1ed}
     *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:18px}
     button,input{font:inherit}button{cursor:pointer;min-height:48px;touch-action:manipulation;border:1px solid var(--line);border-radius:12px;padding:.7rem 1rem;background:var(--white);color:var(--ink);font-weight:650}button.primary{background:var(--accent);border-color:var(--accent);color:#fff}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,input:focus-visible{outline:3px solid #5eae9d;outline-offset:2px}
     [hidden]{display:none!important}.shell{max-width:1400px;margin:0 auto;padding:clamp(18px,3.6vw,54px);min-height:100vh}.header{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:26px}.date{font-weight:650;letter-spacing:.02em;color:var(--muted);text-transform:uppercase;font-size:.82rem}.clock{font-size:clamp(2.4rem,6vw,5.2rem);font-weight:680;letter-spacing:-.075em;line-height:1.08;margin-top:4px}.person{display:flex;align-items:center;gap:12px;text-align:right}.avatar{border-radius:50%;width:76px;height:76px;background:var(--light);display:grid;place-items:center;font-size:1.8rem;font-weight:650;color:var(--accent);overflow:hidden;flex:none}.avatar img{height:100%;width:100%;object-fit:cover}.person strong{display:block;font-size:1.25rem}.sub{font-size:.82rem;color:var(--muted)}
     .status{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:48px;margin-bottom:22px;padding:10px 14px;background:var(--light);border-radius:12px;color:var(--accent);font-size:.85rem}.status[data-kind=warn]{background:#f6ead3;color:var(--amber)}.status[data-kind=bad]{background:#f6e0dc;color:var(--danger)}.status button{font-size:.8rem;background:transparent;min-height:36px;padding:6px 12px;border-color:currentColor}
-    .grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px}.card{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:clamp(15px,2.6vw,32px)}.heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}.heading h2{margin:0;font-size:1.3rem;letter-spacing:-.035em}.heading span{font-size:.8rem;color:var(--muted);text-align:right}.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:22px}.day{padding:8px 2px;min-height:76px;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:center;background:#f8f8f5;font-weight:600;cursor:pointer;border:1px solid transparent;border-radius:12px;color:var(--muted)}.day .n{font-size:1.3rem;color:var(--ink)}.day.selected{background:var(--accent);color:#d8ede7}.day.selected .n{color:white}.day .dot{height:5px;width:5px;border-radius:50%;background:currentColor}.day:not(.has) .dot{visibility:hidden}
+    .grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px}.card{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:clamp(15px,2.6vw,32px)}.heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}.heading h2{margin:0;font-size:1.3rem;letter-spacing:-.035em}.heading span{font-size:.8rem;color:var(--muted);text-align:right}.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:22px}.day{padding:8px 2px;min-height:76px;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:center;background:var(--surface);font-weight:600;cursor:pointer;border:1px solid transparent;border-radius:12px;color:var(--muted)}.day .n{font-size:1.3rem;color:var(--ink)}.day.selected{background:var(--accent);color:#d8ede7}.day.selected .n{color:white}.day .dot{height:5px;width:5px;border-radius:50%;background:currentColor}.day:not(.has) .dot{visibility:hidden}
     .event{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;padding:17px 0;border-bottom:1px solid var(--line)}.event:last-child{border:0}.event time{font-size:.85rem;color:var(--muted)}.event div{border-left:5px solid #87b8a9;padding-left:13px;overflow-wrap:anywhere;font-weight:600}.empty{color:var(--muted);padding:20px 0;font-size:.95rem}.error{color:var(--danger);font-size:.9rem}
     .chore{display:flex;align-items:center;gap:13px;min-height:66px;border-bottom:1px solid var(--line);width:100%;padding:13px 0}.chore:last-child{border:0}.check{height:44px;width:44px;flex:none;border:2px solid #a6b5b1;border-radius:8px;background:#fff;display:grid;place-items:center;min-height:44px;padding:0;color:transparent}.check[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}.chore span{overflow-wrap:anywhere}.chore.done span{color:var(--muted);text-decoration:line-through}.add{display:flex;gap:8px;margin-top:24px}.field{min-width:0;width:100%;background:white;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--ink);min-height:48px}.footer{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;color:var(--muted);font-size:.8rem;padding-top:24px}
     .gate{max-width:560px;margin:10vh auto;background:white;padding:32px;border:1px solid var(--line);border-radius:20px}.gate h1{font-size:1.65rem;margin:0 0 12px;letter-spacing:-.04em}.gate p{color:var(--muted);line-height:1.55}.gate form{display:grid;gap:12px}.gate label{font-size:.85rem;font-weight:600}.gate .error{min-height:24px}
@@ -25,16 +25,21 @@
     .slide-layer{position:fixed;inset:0;z-index:100;overflow:hidden;background:#14292b;color:white;touch-action:manipulation;cursor:pointer;outline:none}.slide-frame{position:absolute;inset:0;opacity:0;transition:opacity .8s ease;overflow:hidden;display:grid;place-items:center}.slide-frame.visible{opacity:1}.slide-frame .blur{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;filter:blur(26px) brightness(.65);transform:scale(1.04)}.slide-frame .sharp{position:relative;width:100%;height:100%;object-fit:contain}.slide-overlay{position:absolute;inset:auto 0 0;display:flex;justify-content:space-between;align-items:flex-end;gap:15px;padding:clamp(20px,4vw,52px);background:linear-gradient(transparent,#000a);pointer-events:none}.slide-clock{font-size:clamp(2rem,6vw,4rem);font-weight:650;letter-spacing:-.05em}.slide-tap{font-size:.8rem;opacity:.8;text-align:right}.slide-loading{position:absolute;top:45%;left:10%;right:10%;text-align:center}.slide-weather{font-size:1.1rem}.gallery-count{margin:8px 0;color:var(--muted);font-size:.85rem}.gallery-message{min-height:1.2rem;font-size:.85rem;color:var(--muted);white-space:pre-wrap}.gallery-message[data-kind=bad]{color:var(--danger)}.gallery-message[data-kind=warn]{color:var(--amber)}
     @media(max-width:540px){.gallery-dialog{padding:16px}.gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.slide-options{grid-template-columns:1fr}.gallery-tile button{font-size:.7rem}.slide-tap{font-size:.75rem}.member-controls{flex-wrap:wrap;justify-content:flex-end}}
     @media(prefers-reduced-motion:reduce){.slide-frame{transition:none}}
-    button.weather{background:transparent;border:1px solid transparent;padding:8px 12px;font-weight:400;text-align:right;min-width:0;flex-shrink:1;max-width:48%}button.weather:hover,button.weather:focus-visible{background:#ffffff80;border-color:var(--line)}.forecast-link{color:var(--accent);font-size:.76rem;font-weight:650;margin-top:6px;display:block}.forecast-dialog{width:min(930px,calc(100% - 24px));max-height:calc(100vh - 24px);overflow:auto;padding:clamp(16px,3vw,30px)}.forecast-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.forecast-top h2{margin:0;letter-spacing:-.035em}.forecast-top .sub{margin-top:4px}.forecast-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}.forecast-toolbar button{min-height:40px;padding:7px 11px;font-size:.82rem}.forecast-status{font-size:.82rem;color:var(--muted);line-height:1.4;flex:1 1 160px}.forecast-status[data-kind=warn]{color:var(--amber)}.forecast-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.forecast-day{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-height:140px;text-align:left;min-width:0;padding:14px;background:#f8f9f6;border-color:var(--line)}.forecast-day:hover,.forecast-day:focus-visible{border-color:var(--accent);background:var(--light)}.forecast-day .day-label{font-size:.84rem;font-weight:700}.forecast-icon{font-size:2rem;line-height:1.2}.forecast-condition{font-size:.83rem;color:var(--muted);line-height:1.25;font-weight:500;overflow-wrap:anywhere}.forecast-temps{font-size:1.14rem;font-weight:700;white-space:nowrap}.forecast-low{font-size:.88em;color:var(--muted);font-weight:500}.forecast-chance{font-size:.78rem;color:#426b83;font-weight:600}.forecast-source{font-size:.75rem!important;margin:18px 0 0;color:var(--muted);line-height:1.5}.forecast-source a{color:var(--accent)}.forecast-detail-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 16px}.forecast-detail-top button{font-size:.86rem;padding:8px 12px;min-height:44px}.forecast-nav{display:flex;gap:8px}.forecast-summary{display:flex;align-items:center;gap:15px;padding:16px 18px;background:var(--light);border-radius:16px;margin-bottom:12px}.forecast-summary .forecast-icon{font-size:3rem}.forecast-summary h3{margin:0 0 6px;font-size:1.2rem}.forecast-summary .forecast-temps{font-size:1.8rem}.forecast-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 22px}.forecast-stat{background:#f8f9f6;border-radius:10px;padding:12px;border:1px solid var(--line)}.forecast-stat span{display:block;color:var(--muted);font-size:.75rem;margin-bottom:5px}.forecast-stat strong{font-size:1rem;overflow-wrap:anywhere}.forecast-hour-heading{margin:0 0 10px;font-size:1.1rem}.forecast-hour{display:grid;grid-template-columns:70px minmax(65px,1fr) minmax(55px,.8fr) minmax(70px,1fr);align-items:center;gap:8px;padding:11px 3px;border-bottom:1px solid var(--line);font-size:.87rem}.forecast-hour:last-child{border:0}.forecast-hour>div{min-width:0;overflow-wrap:anywhere}.forecast-hour .sub{display:block;line-height:1.3;font-size:.74rem}.forecast-hour .hour-icon{font-size:1.25rem;margin-right:4px}.forecast-hour.header-row{font-size:.73rem;font-weight:650;color:var(--muted);padding-top:3px}
+    button.weather{background:transparent;border:1px solid transparent;padding:8px 12px;font-weight:400;text-align:right;min-width:0;flex-shrink:1;max-width:48%}button.weather:hover,button.weather:focus-visible{background:#ffffff80;border-color:var(--line)}.forecast-link{color:var(--accent);font-size:.76rem;font-weight:650;margin-top:6px;display:block}.forecast-dialog{width:min(930px,calc(100% - 24px));max-height:calc(100vh - 24px);overflow:auto;padding:clamp(16px,3vw,30px)}.forecast-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.forecast-top h2{margin:0;letter-spacing:-.035em}.forecast-top .sub{margin-top:4px}.forecast-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}.forecast-toolbar button{min-height:40px;padding:7px 11px;font-size:.82rem}.forecast-status{font-size:.82rem;color:var(--muted);line-height:1.4;flex:1 1 160px}.forecast-status[data-kind=warn]{color:var(--amber)}.forecast-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.forecast-day{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-height:140px;text-align:left;min-width:0;padding:14px;background:var(--surface);border-color:var(--line)}.forecast-day:hover,.forecast-day:focus-visible{border-color:var(--accent);background:var(--light)}.forecast-day .day-label{font-size:.84rem;font-weight:700}.forecast-icon{font-size:2rem;line-height:1.2}.forecast-condition{font-size:.83rem;color:var(--muted);line-height:1.25;font-weight:500;overflow-wrap:anywhere}.forecast-temps{font-size:1.14rem;font-weight:700;white-space:nowrap}.forecast-low{font-size:.88em;color:var(--muted);font-weight:500}.forecast-chance{font-size:.78rem;color:#426b83;font-weight:600}.forecast-source{font-size:.75rem!important;margin:18px 0 0;color:var(--muted);line-height:1.5}.forecast-source a{color:var(--accent)}.forecast-detail-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 16px}.forecast-detail-top button{font-size:.86rem;padding:8px 12px;min-height:44px}.forecast-nav{display:flex;gap:8px}.forecast-summary{display:flex;align-items:center;gap:15px;padding:16px 18px;background:var(--light);border-radius:16px;margin-bottom:12px}.forecast-summary .forecast-icon{font-size:3rem}.forecast-summary h3{margin:0 0 6px;font-size:1.2rem}.forecast-summary .forecast-temps{font-size:1.8rem}.forecast-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 22px}.forecast-stat{background:var(--surface);border-radius:10px;padding:12px;border:1px solid var(--line)}.forecast-stat span{display:block;color:var(--muted);font-size:.75rem;margin-bottom:5px}.forecast-stat strong{font-size:1rem;overflow-wrap:anywhere}.forecast-hour-heading{margin:0 0 10px;font-size:1.1rem}.forecast-hour{display:grid;grid-template-columns:70px minmax(65px,1fr) minmax(55px,.8fr) minmax(70px,1fr);align-items:center;gap:8px;padding:11px 3px;border-bottom:1px solid var(--line);font-size:.87rem}.forecast-hour:last-child{border:0}.forecast-hour>div{min-width:0;overflow-wrap:anywhere}.forecast-hour .sub{display:block;line-height:1.3;font-size:.74rem}.forecast-hour .hour-icon{font-size:1.25rem;margin-right:4px}.forecast-hour.header-row{font-size:.73rem;font-weight:650;color:var(--muted);padding-top:3px}
     @media(max-width:650px){.forecast-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.forecast-day{padding:10px;min-height:128px}.forecast-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:425px){button.weather{max-width:48%;padding:5px}.forecast-dialog{padding:15px}.forecast-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.forecast-day{min-height:118px}.forecast-hour{grid-template-columns:52px minmax(54px,1fr) minmax(48px,.75fr) minmax(68px,.9fr);gap:5px}.forecast-hour .hour-icon{display:block}.forecast-nav button{padding:8px}.forecast-detail-top{gap:8px}.forecast-summary{padding:12px;gap:10px}}
-    .meal-summary{display:grid;gap:6px}.meal-summary-row{display:grid;grid-template-columns:100px minmax(0,1fr);gap:10px;text-align:left;align-items:center;min-height:45px;background:#f8f9f6;border:0;border-radius:10px;padding:10px 12px}.meal-summary-row .sub{font-size:.8rem;font-weight:650}.meal-summary-row strong{overflow-wrap:anywhere;line-height:1.35;font-size:.95rem}.meal-card .heading{margin-bottom:10px}.meal-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.meal-card .empty{padding:6px 0;margin:0}.meal-card .heading h2{white-space:normal}.quiet-footer button{font-size:.8rem;font-weight:600;border-color:transparent;background:transparent;min-height:40px;padding:5px 9px}.quiet-footer{padding-top:14px}.quiet-footer .sub{font-size:.72rem}.settings-dialog{max-width:450px}.settings-actions{display:grid;gap:10px;margin:15px 0}.settings-actions button{text-align:left}
-    .meal-dialog{width:min(830px,calc(100% - 24px));max-height:calc(100vh - 24px);overflow:auto;padding:clamp(15px,3vw,28px)}.meal-dialog-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.meal-dialog-top h2{margin:0}.meal-week-controls{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:16px 0 10px}.meal-week-controls button{font-size:.85rem;min-height:42px;padding:8px 11px}.meal-week-controls input{min-height:42px;width:140px;flex:1;max-width:190px;font-size:.85rem;padding:8px}.meal-week{margin-bottom:16px}.meal-week .day{min-height:64px}.meal-week-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;font-size:.9rem;color:var(--muted)}.meal-slot{padding:13px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:95px minmax(0,1fr);gap:10px;align-items:start}.meal-slot:last-child{border:0}.meal-slot-label{font-size:.8rem;color:var(--muted);font-weight:700;padding-top:10px}.meal-slot-main{min-width:0}.meal-slot-button{border:1px solid var(--line);border-radius:10px;text-align:left;width:100%;padding:11px;background:#f8f9f6;min-height:47px;font-weight:650;overflow-wrap:anywhere}.meal-slot-button.empty-slot{border-style:dashed;background:white;font-weight:500;color:var(--muted)}.meal-slot-detail{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;margin:6px 0;color:var(--muted)}.meal-slot-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:.82rem}.meal-slot-tools a{color:var(--accent);font-weight:600}.meal-slot-tools button{font-size:.8rem;padding:6px 9px;min-height:39px}.meal-message{font-size:.83rem;min-height:1.2em;color:var(--muted);margin:10px 0;white-space:pre-wrap}.meal-message[data-kind=warn]{color:var(--danger)}.meal-edit-row{margin-top:8px}.meal-edit-row label{margin:12px 0 6px}.meal-edit-row textarea{min-height:75px}.meal-edit-row .meal-shopping-option{display:flex;align-items:center;gap:10px;margin:12px 0 4px;min-height:44px;cursor:pointer}.meal-shopping-option input{flex-shrink:0;accent-color:var(--accent)}.grocery-form{display:flex;align-items:stretch;gap:8px;margin:16px 0}.grocery-form textarea{min-height:52px;max-height:130px;flex:1}.grocery-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.grocery-row>span{flex:1;overflow-wrap:anywhere}.grocery-row.done>span{text-decoration:line-through;color:var(--muted)}.grocery-remove{min-width:40px;min-height:40px;padding:5px;background:transparent;border-color:transparent;color:var(--muted)}.grocery-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:15px;flex-wrap:wrap}
+    .meal-summary{display:grid;gap:6px}.meal-summary-row{display:grid;grid-template-columns:100px minmax(0,1fr);gap:10px;text-align:left;align-items:center;min-height:45px;background:var(--surface);border:0;border-radius:10px;padding:10px 12px}.meal-summary-row .sub{font-size:.8rem;font-weight:650}.meal-summary-row strong{overflow-wrap:anywhere;line-height:1.35;font-size:.95rem}.meal-card .heading{margin-bottom:10px}.meal-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.meal-card .empty{padding:6px 0;margin:0}.meal-card .heading h2{white-space:normal}.quiet-footer button{font-size:.8rem;font-weight:600;border-color:transparent;background:transparent;min-height:40px;padding:5px 9px}.quiet-footer{padding-top:14px}.quiet-footer .sub{font-size:.72rem}.settings-dialog{max-width:450px}.settings-actions{display:grid;gap:10px;margin:15px 0}.settings-actions button{text-align:left}
+    .meal-dialog{width:min(830px,calc(100% - 24px));max-height:calc(100vh - 24px);overflow:auto;padding:clamp(15px,3vw,28px)}.meal-dialog-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.meal-dialog-top h2{margin:0}.meal-week-controls{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:16px 0 10px}.meal-week-controls button{font-size:.85rem;min-height:42px;padding:8px 11px}.meal-week-controls input{min-height:42px;width:140px;flex:1;max-width:190px;font-size:.85rem;padding:8px}.meal-week{margin-bottom:16px}.meal-week .day{min-height:64px}.meal-week-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;font-size:.9rem;color:var(--muted)}.meal-slot{padding:13px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:95px minmax(0,1fr);gap:10px;align-items:start}.meal-slot:last-child{border:0}.meal-slot-label{font-size:.8rem;color:var(--muted);font-weight:700;padding-top:10px}.meal-slot-main{min-width:0}.meal-slot-button{border:1px solid var(--line);border-radius:10px;text-align:left;width:100%;padding:11px;background:var(--surface);min-height:47px;font-weight:650;overflow-wrap:anywhere}.meal-slot-button.empty-slot{border-style:dashed;background:white;font-weight:500;color:var(--muted)}.meal-slot-detail{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;margin:6px 0;color:var(--muted)}.meal-slot-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:.82rem}.meal-slot-tools a{color:var(--accent);font-weight:600}.meal-slot-tools button{font-size:.8rem;padding:6px 9px;min-height:39px}.meal-message{font-size:.83rem;min-height:1.2em;color:var(--muted);margin:10px 0;white-space:pre-wrap}.meal-message[data-kind=warn]{color:var(--danger)}.meal-edit-row{margin-top:8px}.meal-edit-row label{margin:12px 0 6px}.meal-edit-row textarea{min-height:75px}.meal-edit-row .meal-shopping-option{display:flex;align-items:center;gap:10px;margin:12px 0 4px;min-height:44px;cursor:pointer}.meal-shopping-option input{flex-shrink:0;accent-color:var(--accent)}.grocery-form{display:flex;align-items:stretch;gap:8px;margin:16px 0}.grocery-form textarea{min-height:52px;max-height:130px;flex:1}.grocery-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.grocery-row>span{flex:1;overflow-wrap:anywhere}.grocery-row.done>span{text-decoration:line-through;color:var(--muted)}.grocery-remove{min-width:40px;min-height:40px;padding:5px;background:transparent;border-color:transparent;color:var(--muted)}.grocery-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:15px;flex-wrap:wrap}
     @media(max-width:540px){.meal-summary-row{grid-template-columns:77px minmax(0,1fr);gap:8px;padding:9px}.meal-slot{grid-template-columns:76px minmax(0,1fr);gap:8px}.meal-card .heading{align-items:flex-start}.meal-actions button{font-size:.75rem;padding:6px 8px}.meal-dialog .day{min-height:60px}.meal-week-controls input{max-width:155px}.meal-dialog-top button{min-height:42px}}
 
-    .section-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.section-toggle{min-height:40px;width:40px;padding:0!important;font-size:1.25rem;flex-shrink:0;color:var(--muted);background:transparent}.section-collapsed .heading{margin-bottom:0}.calendar-card{grid-column:1/-1}.calendar-view-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:4px;background:#edf1ed;border-radius:12px;margin-bottom:12px}.calendar-view-tabs button{background:transparent;border:0;min-height:44px;padding:7px}.calendar-view-tabs button[aria-pressed=true]{background:white;color:var(--accent);box-shadow:0 1px 4px #16342d18}.calendar-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.calendar-nav strong{flex:1;text-align:center;font-size:.95rem}.calendar-nav button{min-height:42px;padding:6px 12px}.calendar-weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:.72rem;color:var(--muted);margin:4px 0}.calendar-days{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.calendar-days[data-view=three]{grid-template-columns:repeat(3,minmax(0,1fr))}.calendar-days .day{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;min-height:86px;text-align:left;gap:3px;padding:8px 6px;border:1px solid transparent;overflow:hidden;min-width:0}.calendar-days .day.selected{border-color:var(--accent);background:var(--light);color:var(--ink)}.calendar-days .day.today .cal-number{background:var(--accent);color:white;border-radius:50%;width:27px;height:27px;display:grid;place-items:center}.calendar-days .day.other-month{opacity:.54}.cal-day-head{display:flex;align-items:center;gap:4px;justify-content:space-between;color:var(--muted);font-size:.74rem}.cal-number{font-weight:750;color:var(--ink);font-size:1.05rem}.cal-preview{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.72rem;line-height:1.35;font-weight:650;padding:3px 4px;border-radius:4px;background:#dfebe4;color:var(--ink);max-width:100%}.cal-more{color:var(--muted);font-size:.68rem}.calendar-days[data-view=month] .day{min-height:70px;border-radius:7px}.calendar-days[data-view=three] .day{min-height:108px;padding:12px}.calendar-days[data-view=three] .cal-preview{font-size:.85rem}.calendar-agenda{margin:20px 0 0}.event{width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;min-height:50px;font-weight:400}.event .event-title{display:block}.event .event-location{color:var(--muted);font-size:.8rem;font-weight:400;margin-top:4px}.cal-notice{font-size:.82rem;color:var(--amber);padding:10px 0}.event-date-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-width:0}.event-date-fields>div{min-width:0}.event-date-fields input{min-width:0;width:100%}.event-dialog{max-height:calc(100vh - 24px);overflow:auto}.layout-row{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}.layout-row label{margin:0;font-size:.9rem}.layout-row select{width:145px;max-width:52%}
+    .section-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.section-toggle{min-height:40px;width:40px;padding:0!important;font-size:1.25rem;flex-shrink:0;color:var(--muted);background:transparent}.section-collapsed .heading{margin-bottom:0}.calendar-card{grid-column:1/-1}.calendar-view-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:4px;background:var(--surface-alt);border-radius:12px;margin-bottom:12px}.calendar-view-tabs button{background:transparent;border:0;min-height:44px;padding:7px}.calendar-view-tabs button[aria-pressed=true]{background:white;color:var(--accent);box-shadow:0 1px 4px #16342d18}.calendar-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.calendar-nav strong{flex:1;text-align:center;font-size:.95rem}.calendar-nav button{min-height:42px;padding:6px 12px}.calendar-weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:.72rem;color:var(--muted);margin:4px 0}.calendar-days{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.calendar-days[data-view=three]{grid-template-columns:repeat(3,minmax(0,1fr))}.calendar-days .day{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;min-height:86px;text-align:left;gap:3px;padding:8px 6px;border:1px solid transparent;overflow:hidden;min-width:0}.calendar-days .day.selected{border-color:var(--accent);background:var(--light);color:var(--ink)}.calendar-days .day.today .cal-number{background:var(--accent);color:white;border-radius:50%;width:27px;height:27px;display:grid;place-items:center}.calendar-days .day.other-month{opacity:.54}.cal-day-head{display:flex;align-items:center;gap:4px;justify-content:space-between;color:var(--muted);font-size:.74rem}.cal-number{font-weight:750;color:var(--ink);font-size:1.05rem}.cal-preview{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.72rem;line-height:1.35;font-weight:650;padding:3px 4px;border-radius:4px;background:var(--light);color:var(--ink);max-width:100%}.cal-more{color:var(--muted);font-size:.68rem}.calendar-days[data-view=month] .day{min-height:70px;border-radius:7px}.calendar-days[data-view=three] .day{min-height:108px;padding:12px}.calendar-days[data-view=three] .cal-preview{font-size:.85rem}.calendar-agenda{margin:20px 0 0}.event{width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;min-height:50px;font-weight:400}.event .event-title{display:block}.event .event-location{color:var(--muted);font-size:.8rem;font-weight:400;margin-top:4px}.cal-notice{font-size:.82rem;color:var(--amber);padding:10px 0}.event-date-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-width:0}.event-date-fields>div{min-width:0}.event-date-fields input{min-width:0;width:100%}.event-dialog{max-height:calc(100vh - 24px);overflow:auto}.layout-row{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}.layout-row label{margin:0;font-size:.9rem}.layout-row select{width:145px;max-width:52%}
     @media(max-width:540px){.calendar-days{gap:3px}.calendar-days .day{padding:5px 3px;min-height:70px}.calendar-days[data-view=month] .day{min-height:58px}.calendar-days[data-view=week] .cal-preview,.calendar-days[data-view=month] .cal-preview{font-size:.64rem;padding:2px 1px}.cal-day-head{flex-direction:column;gap:0;align-items:center;font-size:.62rem}.calendar-days[data-view=month] .cal-day-head{align-items:flex-start}.calendar-nav{gap:4px}.calendar-nav button{padding:5px 9px}.calendar-nav strong{font-size:.82rem}.event-date-fields{gap:6px}.event-date-fields input{font-size:.87rem;padding:8px 5px}.section-toggle{width:36px;min-height:36px}.calendar-card .heading button{min-height:40px;padding:6px 10px}}
       .chore-info{flex:1;min-width:0;text-align:left;background:transparent;border:0;padding:8px 4px}.chore-info strong,.history-info strong{display:block;overflow-wrap:anywhere}.chore-info small,.history-info small{display:block;font-size:.76rem;color:var(--muted);font-weight:500;margin-top:4px}.chore-info:hover{background:var(--light)}.chore-details{border-top:1px solid var(--line);margin-top:14px}.chore-details summary{cursor:pointer;min-height:48px;padding:14px 0;font-weight:650;color:var(--muted)}.history-info{flex:1;min-width:0}.history-info strong{text-decoration:line-through;color:var(--muted)}.history-row{gap:8px}.history-row button,.history-tools button{font-size:.78rem;min-height:42px;padding:8px 10px}.history-tools{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}.chore-schedule{display:grid;grid-template-columns:1fr 1fr;gap:10px}.chore-schedule>*{min-width:0}#choreRotationPeople{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:4px}#choreRotationPeople label{margin:4px 0;min-height:36px;padding:4px}#choreRotationPeople input{accent-color:var(--accent)}#choreDialog{max-height:calc(100vh - 24px);overflow:auto}#choreDialog select,#completeDialog select{font:inherit}.history-row button{flex-shrink:0}@media(max-width:380px){.history-row{flex-wrap:wrap}.history-info{flex-basis:100%}.chore-schedule{grid-template-columns:1fr}}
+      :root[data-theme=blue]{--paper:#edf3f9;--ink:#203650;--muted:#536d83;--line:#d4dfe9;--accent:#315f91;--light:#dfeaf7;--surface:#f4f8fb;--surface-alt:#e4edf5}
+    :root[data-theme=sand]{--paper:#f8f1e4;--ink:#44372e;--muted:#766655;--line:#e9ddca;--accent:#986132;--light:#f3e4d0;--surface:#fcf8f0;--surface-alt:#efe4d3}
+    :root[data-theme=rose]{--paper:#faf0f3;--ink:#452f3a;--muted:#7a6171;--line:#eadbe1;--accent:#9d4d6d;--light:#f5e1e9;--surface:#fdf7f9;--surface-alt:#f1e3e9}
+    .theme-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}.theme-option{display:grid;gap:8px;justify-items:center;padding:12px;border:2px solid var(--line)}.theme-option[aria-pressed=true]{border-color:var(--accent);background:var(--light)}.theme-chip{display:grid;place-items:center;width:100%;height:70px;border:1px solid;border-radius:9px}.theme-chip span{width:65%;height:20px;border-radius:5px}.source-dialog{max-height:calc(100vh - 24px);overflow:auto}.source-dialog select,#calendarFilter{font:inherit}.source-row{display:flex;flex-direction:column;gap:4px;text-align:left;width:100%;padding:13px;margin-bottom:8px;border:1px solid var(--line);border-radius:10px}.source-name{border-left:5px solid var(--accent);padding-left:9px;overflow-wrap:anywhere}.calendar-filter{display:flex;align-items:center;gap:8px;margin:0 0 12px;flex-wrap:wrap}.calendar-filter label{font-size:.8rem;color:var(--muted)}.calendar-filter select{flex:1 1 140px;min-width:0;font-size:.85rem;padding:8px}.calendar-filter button{font-size:.8rem;min-height:44px;padding:8px}.calendar-filter.is-filtered{background:#f6ead3;border-radius:10px;padding:9px}.event-source{display:block;font-size:.72rem;color:var(--muted);font-weight:550;margin-top:3px}.cal-preview{border-left:3px solid var(--accent)}.day-agenda{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:10px}.day-agenda.focus-day{background:var(--light);border-color:var(--accent)}.day-agenda .agenda-day-title{padding:4px 0;background:none;border:0;min-height:40px;text-align:left;font-size:1rem;width:100%;color:var(--ink)}.day-agenda.focus-day .agenda-day-title{font-size:1.26rem}.day-agenda .event{padding:10px 0;background:transparent}.day-agenda .compact-event{padding:7px 0;min-height:44px;font-size:.9rem}.day-agenda .empty{padding:4px 0;margin:0}.day-agenda .agenda-more{background:none;border:0;font-size:.8rem;color:var(--accent);min-height:38px;padding:4px}.calendar-view-tabs button{font-size:.85rem}
+    @media(max-width:540px){.calendar-view-tabs button{padding:6px 3px;font-size:.76rem}.day-agenda{padding:8px 10px}.theme-chip{height:53px}.calendar-filter label{display:none}}
   </style>
 </head>
 <body>
@@ -60,11 +65,11 @@
       <section id="sectionCalendar" class="card calendar-card">
         <div class="heading"><h2>Calendar</h2><div class="section-actions"><button id="addEvent" type="button">+ Event</button><button id="toggleCalendar" class="section-toggle" type="button" aria-label="Collapse calendar">−</button></div></div>
         <div id="bodyCalendar">
-          <div class="calendar-view-tabs" aria-label="Calendar view"><button id="viewThree" type="button">3 days</button><button id="viewWeek" type="button">Week</button><button id="viewMonth" type="button">Month</button></div>
-          <div class="calendar-nav"><button id="calPrev" type="button" aria-label="Previous period">‹</button><strong id="range"></strong><button id="calNext" type="button" aria-label="Next period">›</button><button id="calToday" type="button">Today</button></div>
+          <div class="calendar-view-tabs" aria-label="Calendar view"><button id="viewDay" type="button">Day</button><button id="viewThree" type="button">3 days</button><button id="viewWeek" type="button">Week</button><button id="viewMonth" type="button">Month</button></div>
+          <div id="calendarFilterRow" class="calendar-filter" hidden><label for="calendarFilter">Calendar</label><select id="calendarFilter" class="field"></select><button id="calendarFilterReset" type="button" hidden>Show everyone</button></div><div class="calendar-nav"><button id="calPrev" type="button" aria-label="Previous period">‹</button><strong id="range"></strong><button id="calNext" type="button" aria-label="Next period">›</button><button id="calToday" type="button">Today</button></div>
           <div id="calWeekdays" class="calendar-weekdays" hidden></div><div id="days" class="days calendar-days" aria-label="Choose a day"></div>
           <div id="calendarNotice" class="cal-notice" role="status" hidden></div>
-          <div class="heading calendar-agenda"><h2 id="agendaHeading">Today</h2></div>
+          <div id="threeAgenda" hidden></div><div id="agendaHeader" class="heading calendar-agenda"><h2 id="agendaHeading">Today</h2></div>
           <div id="events"></div>
         </div>
       </section>
@@ -97,7 +102,23 @@
     </form>
   </dialog>
   <dialog id="completeDialog"><h2>Who completed it?</h2><p id="completeChoreName"></p><form id="completeForm"><label for="completePerson">Person</label><select id="completePerson" class="field"></select><div id="completeError" class="error" role="alert"></div><div class="actions"><button id="completeSave" class="primary" type="submit">Complete</button><button id="completeCancel" type="button">Cancel</button></div></form></dialog>
-  <dialog id="settingsDialog" class="settings-dialog"><div class="meal-dialog-top"><h2>Settings</h2><button id="settingsClose" type="button">Done</button></div><div class="settings-actions"><button id="editProfile" type="button">Edit household</button><button id="settingsLayout" type="button">Display layout</button><button id="settingsPhotos" type="button">Photos &amp; slideshow</button><button id="settingsRefresh" type="button">Refresh calendar</button><button id="logout" type="button">Disconnect this device</button></div></dialog>
+  <dialog id="settingsDialog" class="settings-dialog"><div class="meal-dialog-top"><h2>Settings</h2><button id="settingsClose" type="button">Done</button></div><div class="settings-actions"><button id="editProfile" type="button">Edit household</button><button id="settingsCalendars" type="button">Manage calendars</button><button id="settingsTheme" type="button">Colour theme</button><button id="settingsLayout" type="button">Display layout</button><button id="settingsPhotos" type="button">Photos &amp; slideshow</button><button id="settingsRefresh" type="button">Refresh calendar</button><button id="logout" type="button">Disconnect this device</button></div></dialog>
+  <dialog id="themeDialog" class="settings-dialog"><div class="meal-dialog-top"><h2>Colour theme</h2><button id="themeClose" type="button">Done</button></div><div id="themeOptions" class="theme-options"></div><p id="themeMessage" role="status"></p></dialog>
+  <dialog id="sourceDialog" class="source-dialog">
+    <div class="meal-dialog-top"><h2>Manage calendars</h2><button id="sourceClose" type="button">Done</button></div>
+    <div id="sourceListPanel"><p>The family calendar is always visible in the combined view. Additional calendars are read-only.</p><div id="sourceList"></div><p id="sourceGoogleError" class="error"></p><div id="sourceMessage" class="sub" role="status"></div><div class="actions"><button id="sourceAdd" type="button" class="primary">+ Calendar</button><button id="sourceRefresh" type="button">Refresh list</button></div></div>
+    <div id="sourceEditor" hidden><h3 id="sourceEditorTitle">Add calendar</h3><form id="sourceForm">
+      <label for="sourceKind">Source</label><select id="sourceKind" class="field"><option value="google">Google Calendar</option><option value="ical">iCal subscription link</option></select>
+      <div id="sourceGoogleRow"><label for="sourceGoogle">Google calendar</label><select id="sourceGoogle" class="field"></select><p>Share the calendar with the Google account hosting this dashboard, or subscribe to it in Google Calendar first.</p></div>
+      <div id="sourceUrlRow" hidden><label for="sourceUrl">Calendar link</label><input id="sourceUrl" class="field" type="password" autocomplete="off" maxlength="1200" placeholder="webcal:// or https://"><p id="sourceUrlHint"></p><p>Anyone with a public subscription link may be able to read the calendar. Only share events you want on the household display. Links stay private in Apps Script.</p></div>
+      <label for="sourceName">Display name</label><input id="sourceName" class="field" maxlength="60" required>
+      <label for="sourceMember">Linked person (optional)</label><select id="sourceMember" class="field"></select>
+      <label for="sourceColor">Calendar colour</label><select id="sourceColor" class="field"></select>
+      <label class="auto-check"><input id="sourceBusyOnly" type="checkbox">Show busy times only (hide details)</label>
+      <div id="sourceEditError" class="error" role="alert"></div>
+      <div class="actions"><button id="sourceSave" class="primary" type="submit">Save calendar</button><button id="sourceCancel" type="button">Cancel</button><button id="sourceRemove" type="button" class="danger" hidden>Remove calendar</button></div>
+    </form></div>
+  </dialog>
   <dialog id="layoutDialog" class="settings-dialog">
     <div class="meal-dialog-top"><h2>Display layout</h2><button id="layoutCancel" type="button">Cancel</button></div>
     <p>These settings apply to this device only. Hidden sections can be restored here.</p>
@@ -146,7 +167,7 @@
       <div class="photo-row"><img id="preview" class="photo-preview" alt="" hidden><input id="photoInput" type="file" accept="image/*" class="field"></div>
       <p id="photoHint">Images are cropped to a square and resized before upload. The saved photo stays in your private Drive folder.</p>
       <div id="photoError" class="error" role="alert"></div>
-      <div class="actions"><button id="profileLayout" type="button">Display layout</button><button id="saveProfile" type="submit" class="primary">Save profile</button><button id="cancelProfile" type="button">Cancel</button><button id="archiveMember" class="danger" type="button" hidden>Remove person</button></div>
+      <div class="actions"><button id="profileTheme" type="button">Colour theme</button><button id="profileLayout" type="button">Display layout</button><button id="saveProfile" type="submit" class="primary">Save profile</button><button id="cancelProfile" type="button">Cancel</button><button id="archiveMember" class="danger" type="button" hidden>Remove person</button></div>
     </form>
   </dialog>
   <dialog id="noteDialog"><h2 id="noteHeading">Sticky note</h2><form id="noteForm"><label for="noteText">Note</label><textarea id="noteText" class="field" maxlength="500" rows="5" required></textarea><div id="noteError" class="error" role="alert"></div><div class="actions"><button id="noteSave" class="primary" type="submit">Save note</button><button id="noteCancel" type="button">Cancel</button><button id="noteArchive" class="danger" type="button" hidden>Remove note</button></div></form></dialog>
@@ -231,7 +252,7 @@
   function syncClock(){const now=new Date();$('clock').textContent=fmt(now,{hour:'numeric',minute:'2-digit',hour12:true});$('date').textContent=fmt(now,{weekday:'long',month:'long',day:'numeric'});$('slideClock').textContent=$('clock').textContent;}
   syncClock();setInterval(syncClock,15000);
   function newEl(tag,text,cls){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;}
-  function disableActions(){const disabled=busy||syncing||!connected;const period=currentPeriod();$('addEvent').disabled=!connected||eventSaving||calState?.from!==period.from||calState?.to!==period.to;for(const id of ['addButton','editProfile','editMember','addNote','noteSave','noteArchive','archiveMember','choreSave','choreRemove','completeSave','clearCompletedChores'])$(id).disabled=disabled; $('saveProfile').disabled=disabled||photoBusy;document.querySelectorAll('.check,.assignment,.member-add,.sticky,.chore-action').forEach(el=>el.disabled=disabled);}
+  function disableActions(){const disabled=busy||syncing||!connected;const period=currentPeriod();$('addEvent').disabled=!connected||eventSaving||calState?.from!==period.from||calState?.to!==period.to||calState?.primaryReady===false;for(const id of ['addButton','editProfile','editMember','addNote','noteSave','noteArchive','archiveMember','choreSave','choreRemove','completeSave','clearCompletedChores'])$(id).disabled=disabled; $('saveProfile').disabled=disabled||photoBusy;document.querySelectorAll('.check,.assignment,.member-add,.sticky,.chore-action').forEach(el=>el.disabled=disabled);}
   function avatar(name,photo){const a=newEl('div',undefined,'avatar');if(photo){const img=newEl('img');img.src=photo;img.alt='';a.append(img);}else a.textContent=(name||'?').trim().slice(0,1).toUpperCase();return a;}
   function renderMembers(){
     const members=data.members||[];
@@ -241,7 +262,7 @@
     for(const m of [all,...members]){
       const b=newEl('button',undefined,'member-tile');b.type='button';b.setAttribute('aria-pressed',String(m.id===selectedMember));
       const a=avatar(m.name,m.id?memberPhotos.get(m.photoId):photoCacheId===data.photoId?photoCache:null);if(!m.id)a.id='avatar';
-      b.append(a,newEl('span',m.name));b.onclick=()=>{selectedMember=m.id;historyLimit=30;render();};list.append(b);
+      b.append(a,newEl('span',m.name));b.onclick=()=>{selectedMember=m.id;resetCalendarFilter(false);historyLimit=30;render();};list.append(b);
     }
     const add=newEl('button',undefined,'member-tile member-add');add.id='addMember';add.type='button';add.append(newEl('div','+','avatar'),newEl('span','Add person'));add.onclick=()=>openProfile({id:id(),name:'',photoId:''},true);list.append(add);list.scrollLeft=scroll;
     const member=members.find(m=>m.id===selectedMember);$('editMember').hidden=!member;$('editMember').textContent=member?'Edit '+member.name:'Edit person';
@@ -387,6 +408,154 @@
   $('forecastRefresh').onclick=loadForecast;$('forecastBack').onclick=showForecastOverview;
   $('forecastPrev').onclick=()=>{const ds=forecastState?.days||[],i=ds.findIndex(d=>d.date===forecastSelected);if(i>0)selectForecastDay(ds[i-1].date);};
   $('forecastNext').onclick=()=>{const ds=forecastState?.days||[],i=ds.findIndex(d=>d.date===forecastSelected);if(i>=0&&i<ds.length-1)selectForecastDay(ds[i+1].date);};
+  const sourceColors=['#527ac0','#b36a40','#8b65b4','#397d8d','#b45378','#6a843b','#1e6e62'];
+  const themeOptions=[['sage','Sage','#1e6e62','#f5f3ee'],['blue','Coastal blue','#315f91','#edf3f9'],['sand','Warm sand','#986132','#f8f1e4'],['rose','Soft rose','#9d4d6d','#faf0f3']];
+  let sourceSettings={sources:[],google:[]},sourceEditing=null,sourceBusy=false,sourceGeneration=0;
+  let calendarFilter='',feedStates=new Map(),filterActivity=0;
+  function themeName(){return themeOptions.find(t=>t[0]===data?.theme)?.[0]||'sage';}
+  function applyTheme(){if(document.documentElement)document.documentElement.dataset.theme=themeName();}
+  function openTheme(){
+    const options=$('themeOptions');options.replaceChildren();
+    for(const [id,label,accent,paper] of themeOptions){
+      const button=newEl('button',undefined,'theme-option');button.type='button';button.setAttribute('aria-pressed',String(themeName()===id));
+      const swatch=newEl('span',undefined,'theme-chip');swatch.style.background=paper;swatch.style.borderColor=accent;const dot=newEl('span');dot.style.background=accent;swatch.append(dot);
+      button.append(swatch,newEl('span',label));button.onclick=async()=>{
+        if(busy||syncing)return;
+        $('themeMessage').textContent='Saving…';
+        if(await mutate('saveHouseholdTheme',[id])&&data?.theme===id){openTheme();$('themeMessage').textContent='Theme saved for all household devices.';}
+        else $('themeMessage').textContent='Theme not confirmed. Refresh and try again.';
+      };options.append(button);
+    }
+    if(!$('themeDialog').open){$('themeMessage').textContent='';$('themeDialog').showModal();}
+  }
+  $('settingsTheme').onclick=openTheme;$('profileTheme').onclick=openTheme;$('themeClose').onclick=()=>$('themeDialog').close();
+  function setSourceBusy(value){sourceBusy=value;for(const id of ['sourceAdd','sourceSave','sourceRemove','sourceCancel','sourceClose','sourceRefresh'])$(id).disabled=value;document.querySelectorAll('.source-edit').forEach(b=>b.disabled=value);}
+  function sourceOptions(){
+    const select=$('sourceGoogle');select.replaceChildren();
+    const placeholder=newEl('option','Choose a Google calendar');placeholder.value='';select.append(placeholder);
+    const used=new Set(sourceSettings.sources.filter(s=>s.kind==='google'&&s.id!==sourceEditing?.id).map(s=>s.googleId));
+    for(const c of sourceSettings.google.filter(x=>!used.has(x.id))){const el=newEl('option',c.name);el.value=c.id;select.append(el);}
+    const old=sourceEditing?.googleId;
+    if(old&&!Array.from(select.options).some(o=>o.value===old)){const el=newEl('option','Previously connected calendar (unavailable)');el.value=old;select.append(el);}
+    select.value=old||'';
+  }
+  function selectSourceKind(){
+    const google=$('sourceKind').value==='google';
+    $('sourceGoogleRow').hidden=!google;$('sourceUrlRow').hidden=google;$('sourceGoogle').required=google;
+    $('sourceUrl').required=!google&&sourceEditing?.kind!=='ical';
+    $('sourceUrlHint').textContent=sourceEditing?.kind==='ical'?'Leave blank to keep the current link.':'Paste a read-only webcal or HTTPS link from Apple, Outlook or Google.';
+  }
+  function renderSourceSettings(){
+    const list=$('sourceList');list.replaceChildren();
+    const family=newEl('div',undefined,'source-row');family.append(newEl('strong','Family calendar'),newEl('span','Google · default for new events','sub'));list.append(family);
+    for(const s of sourceSettings.sources){
+      const row=newEl('button',undefined,'source-row source-edit');row.type='button';
+      const label=newEl('span',s.name,'source-name');label.style.borderLeftColor=s.color;
+      row.append(label,newEl('span',[s.kind==='ical'?'iCal subscription':'Google',s.memberId?chorePerson(s.memberId):'Household',s.busyOnly?'Busy only':'Read-only'].join(' · '),'sub'));
+      row.onclick=()=>editSource(s);list.append(row);
+    }
+    $('sourceAdd').hidden=sourceSettings.sources.length>=6;
+    $('sourceGoogleError').textContent=sourceSettings.googleError||'';
+  }
+  async function loadSources(){
+    const at=++sourceGeneration;setSourceBusy(true);$('sourceMessage').textContent='Loading calendars…';
+    try{
+      const result=await rpc('getCalendarSources',key);
+      if(at!==sourceGeneration)return false;
+      sourceSettings=result;renderSourceSettings();$('sourceMessage').textContent='';return true;
+    }catch(e){if(at===sourceGeneration)$('sourceMessage').textContent='Calendar settings unavailable. Try again.';return false;}
+    finally{if(at===sourceGeneration)setSourceBusy(false);}
+  }
+  function editSource(s=null){
+    if(sourceBusy)return;
+    sourceEditing=s?{...s,isNew:false}:{id:id(),isNew:true};
+    $('sourceEditor').hidden=false;$('sourceListPanel').hidden=true;
+    $('sourceEditorTitle').textContent=s?'Edit calendar':'Add calendar';
+    $('sourceKind').value=s?.kind||'google';$('sourceName').value=s?.name||'';$('sourceUrl').value='';
+    sourceOptions();assignmentOptions($('sourceMember'),s?.memberId||'');$('sourceMember').options[0].textContent='Whole household';
+    if(s?.memberId&&!data.members.some(m=>m.id===s.memberId))$('sourceMember').value='';
+    $('sourceColor').replaceChildren();
+    for(const [i,color] of sourceColors.entries()){const o=newEl('option',['Blue','Orange','Purple','Teal','Pink','Green','Sage'][i]);o.value=color;$('sourceColor').append(o);}
+    $('sourceColor').value=s?.color||sourceColors[sourceSettings.sources.length%sourceColors.length];
+    $('sourceBusyOnly').checked=!!s?.busyOnly;$('sourceRemove').hidden=!s;$('sourceEditError').textContent='';selectSourceKind();
+  }
+  function closeSourceEditor(){sourceEditing=null;$('sourceUrl').value='';$('sourceEditor').hidden=true;$('sourceListPanel').hidden=false;}
+  $('settingsCalendars').onclick=()=>{if(!$('sourceDialog').open){closeSourceEditor();$('sourceDialog').showModal();loadSources();}};
+  $('sourceClose').onclick=()=>{if(!sourceBusy){closeSourceEditor();$('sourceDialog').close();}};
+  $('sourceDialog').oncancel=e=>{if(sourceBusy)e.preventDefault();else closeSourceEditor();};
+  $('sourceRefresh').onclick=loadSources;$('sourceAdd').onclick=()=>editSource();$('sourceCancel').onclick=closeSourceEditor;
+  $('sourceKind').onchange=selectSourceKind;
+  $('sourceGoogle').onchange=()=>{const c=sourceSettings.google.find(c=>c.id===$('sourceGoogle').value);if(c&&!$('sourceName').value.trim())$('sourceName').value=c.name.slice(0,60);};
+  async function changeSource(remove=false){
+    if(!sourceEditing||sourceBusy||!connected)return;
+    const at=generation,editing={...sourceEditing},input={kind:$('sourceKind').value,name:$('sourceName').value.trim(),googleId:$('sourceGoogle').value,url:$('sourceUrl').value.trim(),memberId:$('sourceMember').value,color:$('sourceColor').value,busyOnly:$('sourceBusyOnly').checked};
+    setSourceBusy(true);$('sourceEditError').textContent='Saving…';
+    try{
+      if(remove)await rpc('removeCalendarSource',key,editing.id);
+      else await rpc('saveCalendarSource',key,editing.id,input);
+      if(at!==generation)return;
+      const result=await rpc('getCalendarSources',key);if(at!==generation)return;
+      const saved=result.sources.find(s=>s.id===editing.id);
+      if(remove?saved:!saved||saved.name!==input.name||saved.kind!==input.kind||saved.memberId!==input.memberId||saved.busyOnly!==input.busyOnly||saved.color!==input.color)throw new Error('Change could not be confirmed.');
+      sourceSettings=result;closeSourceEditor();renderSourceSettings();$('sourceMessage').textContent=remove?'Calendar removed.':'Calendar saved.';
+      resetCalendarFilter(false);feedStates.clear();calState=null;renderCalendar();syncCalendar(true);
+    }catch(e){if(at===generation)$('sourceEditError').textContent=errorMessage(e);}
+    finally{if(at===generation)setSourceBusy(false);}
+  }
+  $('sourceForm').onsubmit=e=>{e.preventDefault();changeSource(false);};
+  $('sourceRemove').onclick=()=>{if(confirm('Remove this calendar from the household display? Its original appointments will not be changed.'))changeSource(true);};
+  function sourceList(){return calState?.sources||[];}
+  function visibleCalendarEvents(events,filter=calendarFilter){
+    if(!filter)return events;
+    if(filter.startsWith('member:'))return events.filter(e=>(!e.sourceId||e.sourceId==='family')||e.memberId===filter.slice(7));
+    if(filter.startsWith('source:'))return events.filter(e=>(e.sourceId||'family')===filter.slice(7));
+    return events;
+  }
+  function resetCalendarFilter(redraw=true){if(!calendarFilter)return;calendarFilter='';filterActivity=0;if(redraw&&data)renderCalendar();}
+  function renderCalendarFilter(){
+    const sources=sourceList(),select=$('calendarFilter'),items=[['','Everyone · all calendars']];
+    if(sources.length){
+      items.push(['source:family','Family calendar only']);
+      for(const member of data?.members||[])if(sources.some(s=>s.memberId===member.id))items.push(['member:'+member.id,member.name+' + family']);
+      for(const s of sources)items.push(['source:'+s.id,s.name]);
+    }
+    if(!items.some(([v])=>v===calendarFilter))calendarFilter='';
+    select.replaceChildren();for(const [value,label] of items){const o=newEl('option',label);o.value=value;select.append(o);}
+    select.value=calendarFilter;$('calendarFilterRow').hidden=!sources.length;
+    $('calendarFilterReset').hidden=!calendarFilter;$('calendarFilterRow').classList.toggle('is-filtered',!!calendarFilter);
+  }
+  $('calendarFilter').onchange=()=>{calendarFilter=$('calendarFilter').value;filterActivity=Date.now();renderCalendar();};
+  $('calendarFilterReset').onclick=()=>resetCalendarFilter();
+  function allCalendarEvents(){
+    const p=currentPeriod(),base=calState?.from===p.from&&calState?.to===p.to?calState.events:[],extra=[];
+    for(const f of feedStates.values())if(f.from===p.from&&f.to===p.to)extra.push(...(f.events||[]));
+    return [...base,...extra].sort((a,b)=>a.start.localeCompare(b.start));
+  }
+  function syncFeeds(p,at,seq,sources){
+    const subscribed=sources.filter(s=>s.kind==='ical'),ids=new Set(subscribed.map(s=>s.id));
+    for(const id of feedStates.keys())if(!ids.has(id))feedStates.delete(id);
+    for(const source of subscribed){
+      const old=feedStates.get(source.id),same=old?.from===p.from&&old?.to===p.to;
+      feedStates.set(source.id,{id:source.id,from:p.from,to:p.to,events:same?old.events:[],warning:same?old.warning:'',loading:true,name:source.name});
+      rpc('getSubscribedCalendarRange',key,source.id,p.from,p.to).then(result=>{
+        if(at!==generation||seq!==calSeq)return;
+        if(result?.id!==source.id||result.from!==p.from||result.to!==p.to||!Array.isArray(result.events))throw new Error('Invalid subscription response.');
+        feedStates.set(source.id,{...result,loading:false,name:source.name});if(data)renderCalendar();
+      }).catch(()=>{
+        if(at!==generation||seq!==calSeq)return;
+        feedStates.set(source.id,{id:source.id,from:p.from,to:p.to,events:same?old.events:[],warning:same&&old.events?.length?'Could not refresh. Showing previous events.':'Unable to load subscription.',name:source.name,loading:false});if(data)renderCalendar();
+      });
+    }
+  }
+  function eventColor(ev){return ev.sourceId&&ev.sourceId!=='family'&&/^#[0-9a-f]{6}$/i.test(ev.color||'')?ev.color:'var(--accent)';}
+  function calendarEventRow(ev,day,compact=false){
+    const row=newEl('button',undefined,'event'+(compact?' compact-event':''));row.type='button';row.disabled=!connected;row.setAttribute('aria-label','Open event: '+ev.title);
+    const label=ev.allDay?'All day':ev.date<day?'Continues':fmt(new Date(ev.start),{hour:'numeric',minute:'2-digit'});
+    const detail=newEl('div'),title=newEl('span',ev.title,'event-title');detail.style.borderLeftColor=eventColor(ev);detail.append(title);
+    if(ev.sourceId&&ev.sourceId!=='family')detail.append(newEl('span',ev.sourceName,'event-source'));
+    if(ev.location&&!compact)detail.append(newEl('span',ev.location,'event-location'));
+    row.append(newEl('time',label),detail);row.onclick=()=>openEvent(ev);return row;
+  }
   // Calendar range navigation and local, reversible display preferences.
   const layoutKey='family-calendar-layout-device-v1',demoCalendarKey='family-calendar-events-demo-v1';
   const sectionSpecs=[['Calendar','Calendar'],['Meals','Meals'],['Chores','Chores'],['Notes','Sticky notes'],['Members','Family profiles'],['Weather','Weather']];
@@ -397,9 +566,9 @@
       const v=source.sections?.[name];
       sections[name]=v==='hidden'?'hidden':v==='collapsed'&&name!=='Weather'?'collapsed':'expanded';
     }
-    return {view:['three','week','month'].includes(source.view)?source.view:'week',sections};
+    return {view:['day','three','week','month'].includes(source.view)?source.view:'three',sections};
   }
-  let displayPrefs=layoutPrefs(readStorage(layoutKey)),calendarAnchor='',calState=null,calPending=null,calSeq=0,calNotice='',eventEditing=null,eventSaving=false;
+  let displayPrefs=layoutPrefs(readStorage(layoutKey)),calendarTodayObserved='',calendarAnchor='',calState=null,calPending=null,calSeq=0,calNotice='',eventEditing=null,eventSaving=false;
   function persistLayout(){writeStorage(layoutKey,JSON.stringify(displayPrefs));}
   function applyLayout(){
     for(const [name,label] of sectionSpecs){
@@ -436,7 +605,7 @@
   function calendarDateShift(d,n){return dateKey(dayAt(d,n));}
   function validCalendarDate(d){return typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&d>='2000-01-01'&&d<='2100-12-31'&&dateKey(dayAt(d))===d;}
   function calendarPeriod(anchor,view){
-    let from=anchor,count=3,month=anchor.slice(0,7);
+    let from=anchor,count=view==='day'?1:3,month=anchor.slice(0,7);
     if(view==='week'){from=weekStart(anchor);count=7;}
     if(view==='month'){
       const first=month+'-01',parts=first.split('-').map(Number);
@@ -446,48 +615,44 @@
     const days=Array.from({length:count},(_,i)=>calendarDateShift(from,i));
     return {from:days[0]<'2000-01-01'?'2000-01-01':days[0],to:days[count-1]>'2100-12-31'?'2100-12-31':days[count-1],days,month};
   }
-  function currentPeriod(){const today=dateKey(new Date());if(!validCalendarDate(selected))selected=today;if(!validCalendarDate(calendarAnchor))calendarAnchor=selected;return calendarPeriod(calendarAnchor,displayPrefs.view);}
+  function currentPeriod(){const today=dateKey(new Date());if(calendarTodayObserved&&today!==calendarTodayObserved&&selected===calendarTodayObserved&&calendarAnchor===calendarTodayObserved){selected=today;calendarAnchor=today;}calendarTodayObserved=today;if(!validCalendarDate(selected))selected=today;if(!validCalendarDate(calendarAnchor))calendarAnchor=selected;return calendarPeriod(calendarAnchor,displayPrefs.view);}
   function eventsInDay(day,events){return events.filter(ev=>ev.date<=day&&(ev.lastDate||dateKey(new Date(new Date(ev.end).getTime()-1)))>=day);}
-  function eventsOn(day){const p=currentPeriod();return calState&&calState.from===p.from&&calState.to===p.to?eventsInDay(day,calState.events):[];}
+  function eventsOn(day){const p=currentPeriod();return calState&&calState.from===p.from&&calState.to===p.to?eventsInDay(day,visibleCalendarEvents(allCalendarEvents())):[];}
   function renderCalendar(){
     const today=dateKey(new Date()),p=currentPeriod(),view=displayPrefs.view;
     const ready=calState&&calState.from===p.from&&calState.to===p.to;
-    const list=ready?calState.events:[];
-    for(const [v,el] of [['three','viewThree'],['week','viewWeek'],['month','viewMonth']])$(el).setAttribute('aria-pressed',String(v===view));
-    const days=$('days');days.dataset.view=view;days.replaceChildren();
-    $('calWeekdays').hidden=view!=='month';
-    const weekdays=$('calWeekdays');weekdays.replaceChildren();
+    renderCalendarFilter();
+    const list=ready?visibleCalendarEvents(allCalendarEvents()):[];
+    for(const [v,el] of [['day','viewDay'],['three','viewThree'],['week','viewWeek'],['month','viewMonth']])$(el).setAttribute('aria-pressed',String(v===view));
+    const days=$('days');days.dataset.view=view;days.replaceChildren();days.hidden=view==='day'||view==='three';
+    $('calWeekdays').hidden=view!=='month';const weekdays=$('calWeekdays');weekdays.replaceChildren();
     if(view==='month')for(const name of ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'])weekdays.append(newEl('span',name));
-    $('range').textContent=view==='month'?fmt(dayAt(p.month+'-01'),{month:'long',year:'numeric'}):fmt(dayAt(p.days[0]),{month:'short',day:'numeric'})+' – '+fmt(dayAt(p.days[p.days.length-1]),{month:'short',day:'numeric',year:'numeric'});
-    for(const date of p.days){
-      const d=dayAt(date),events=eventsInDay(date,list),b=newEl('button',undefined,'day');
-      b.type='button';b.disabled=!validCalendarDate(date);b.setAttribute('aria-label',fmt(d,{weekday:'long',month:'long',day:'numeric'})+', '+events.length+' events');b.setAttribute('aria-pressed',String(date===selected));
+    $('range').textContent=view==='month'?fmt(dayAt(p.month+'-01'),{month:'long',year:'numeric'}):view==='day'?fmt(dayAt(p.days[0]),{weekday:'short',month:'short',day:'numeric',year:'numeric'}):fmt(dayAt(p.days[0]),{month:'short',day:'numeric'})+' – '+fmt(dayAt(p.days[p.days.length-1]),{month:'short',day:'numeric',year:'numeric'});
+    if(!days.hidden)for(const date of p.days){
+      const d=dayAt(date),events=eventsInDay(date,list),b=newEl('button',undefined,'day');b.type='button';
+      b.setAttribute('aria-label',fmt(d,{weekday:'long',month:'long',day:'numeric'})+', '+events.length+' events');b.setAttribute('aria-pressed',String(date===selected));
       if(date===selected)b.classList.add('selected');if(date===today)b.classList.add('today');if(view==='month'&&date.slice(0,7)!==p.month)b.classList.add('other-month');
-      const head=newEl('span',undefined,'cal-day-head');
-      if(view!=='month')head.append(newEl('span',fmt(d,{weekday:'short'})));
-      head.append(newEl('span',fmt(d,{day:'numeric'}),'cal-number'));b.append(head);
-      const limit=view==='three'?3:view==='week'?2:1;
-      for(const event of events.slice(0,limit))b.append(newEl('span',event.title,'cal-preview'));
-      if(events.length>limit)b.append(newEl('span','+'+(events.length-limit)+' more','cal-more'));
-      b.onclick=()=>chooseCalendarDate(date,false);days.append(b);
+      const head=newEl('span',undefined,'cal-day-head');if(view!=='month')head.append(newEl('span',fmt(d,{weekday:'short'})));head.append(newEl('span',fmt(d,{day:'numeric'}),'cal-number'));b.append(head);
+      const limit=view==='week'?2:1;
+      for(const event of events.slice(0,limit)){const preview=newEl('span',event.title,'cal-preview');preview.style.borderLeftColor=eventColor(event);b.append(preview);}
+      if(events.length>limit)b.append(newEl('span','+'+(events.length-limit)+' more','cal-more'));b.onclick=()=>chooseCalendarDate(date,false);days.append(b);
     }
     $('agendaHeading').textContent=selected===today?'Today':fmt(dayAt(selected),{weekday:'long',day:'numeric',month:'short'});
-    const notice=calNotice||(ready?[calState.truncated?'Showing the first 500 events in this period.':'',calState.skipped?'Some events could not be loaded. Check Google Calendar.':''].filter(Boolean).join(' '):'');
-    $('calendarNotice').hidden=!notice;$('calendarNotice').textContent=notice;
-    const box=$('events');box.replaceChildren();
-    if(!ready){box.append(newEl('p',calNotice?'Calendar unavailable.':'Loading calendar…','empty'));}
-    else{
-      const entries=eventsInDay(selected,list);
-      if(!entries.length)box.append(newEl('p','No events scheduled.','empty'));
-      for(const ev of entries){
-        const row=newEl('button',undefined,'event');row.type='button';row.disabled=!connected;row.setAttribute('aria-label','Open event: '+ev.title);
-        const label=ev.allDay?'All day':ev.date<selected?'Continues':fmt(new Date(ev.start),{hour:'numeric',minute:'2-digit'});
-        const detail=newEl('div'),title=newEl('span',ev.title,'event-title');
-        detail.append(title);if(ev.location)detail.append(newEl('span',ev.location,'event-location'));
-        row.append(newEl('time',label),detail);row.onclick=()=>openEvent(ev);box.append(row);
-      }
+    const feeds=[...feedStates.values()].filter(f=>f.from===p.from&&f.to===p.to);
+    const notices=[calNotice, ...(ready?(calState.warnings||[]):[]), ready&&calState.truncated?'Showing first 500 Google events.':'',ready&&calState.skipped?'Some family calendar events could not be loaded.':'', ...feeds.map(f=>f.warning?f.name+': '+f.warning:f.loading?'Loading '+f.name+'…':'')].filter(Boolean);
+    $('calendarNotice').hidden=!notices.length;$('calendarNotice').textContent=notices.join(' · ');
+    const three=$('threeAgenda'),box=$('events');three.replaceChildren();box.replaceChildren();three.hidden=view!=='three';box.hidden=view==='three';$('agendaHeader').hidden=view==='three';
+    function appendDay(target,date,compact=false){
+      if(!ready){target.append(newEl('p',calNotice?'Calendar unavailable.':'Loading calendar…','empty'));return;}
+      const entries=eventsInDay(date,list),limit=compact?3:entries.length;
+      if(!entries.length)target.append(newEl('p','No events scheduled.','empty'));
+      for(const ev of entries.slice(0,limit))target.append(calendarEventRow(ev,date,compact));
+      if(entries.length>limit){const more=newEl('button','+'+(entries.length-limit)+' more · View day','agenda-more');more.type='button';more.onclick=()=>{selected=date;setCalendarView('day');};target.append(more);}
     }
-    $('addEvent').disabled=!connected||eventSaving||!ready;
+    if(view==='three')for(const date of p.days){
+      const focus=date===selected||date===today,card=newEl('div',undefined,'day-agenda'+(focus?' focus-day':'')),heading=newEl('button',(date===today?'Today · ':date===calendarDateShift(today,1)?'Tomorrow · ':'')+fmt(dayAt(date),{weekday:'long',month:'short',day:'numeric'}),'agenda-day-title');heading.type='button';heading.onclick=()=>chooseCalendarDate(date,false);card.append(heading);appendDay(card,date,!focus);three.append(card);
+    }else appendDay(box,selected);
+    $('addEvent').disabled=!connected||eventSaving||!ready||calState.primaryReady===false;
   }
   function chooseCalendarDate(date,move=true){
     if(!validCalendarDate(date))return;
@@ -495,13 +660,13 @@
     if(data){renderCalendar();renderMealSummary();if(!mealCache.has(date))syncMealsWindow(weekStart(date));}
     if(move)syncCalendar(true);
   }
-  function setCalendarView(view){if(!['three','week','month'].includes(view))return;displayPrefs.view=view;persistLayout();chooseCalendarDate(selected||dateKey(new Date()));}
-  $('viewThree').onclick=()=>setCalendarView('three');$('viewWeek').onclick=()=>setCalendarView('week');$('viewMonth').onclick=()=>setCalendarView('month');
+  function setCalendarView(view){if(!['day','three','week','month'].includes(view))return;displayPrefs.view=view;persistLayout();chooseCalendarDate(selected||dateKey(new Date()));}
+  $('viewDay').onclick=()=>setCalendarView('day');$('viewThree').onclick=()=>setCalendarView('three');$('viewWeek').onclick=()=>setCalendarView('week');$('viewMonth').onclick=()=>setCalendarView('month');
   function navigateCalendar(dir){
     const p=currentPeriod(),view=displayPrefs.view;
     let d;
     if(view==='month'){const [y,m]=p.month.split('-').map(Number);d=dateKey(new Date(Date.UTC(y,m-1+dir,1,17)));}
-    else d=calendarDateShift(p.days[0],dir*(view==='three'?3:7));
+    else d=calendarDateShift(p.days[0],dir*(view==='day'?1:view==='three'?3:7));
     chooseCalendarDate(d);
   }
   $('calPrev').onclick=()=>navigateCalendar(-1);$('calNext').onclick=()=>navigateCalendar(1);$('calToday').onclick=()=>chooseCalendarDate(dateKey(new Date()));
@@ -516,7 +681,7 @@
         const result=await rpc('getCalendarRange',key,p.from,p.to);
         if(at!==generation||seq!==calSeq)return false;
         if(!result||result.from!==p.from||result.to!==p.to||!Array.isArray(result.events))throw new Error('Invalid calendar response.');
-        calState=result;calNotice='';if(data)renderCalendar();return true;
+        calState=result;calNotice='';syncFeeds(p,at,seq,result.sources||[]);if(data)renderCalendar();return result.primaryReady!==false;
       }catch(e){if(at===generation&&seq===calSeq){calNotice='Calendar could not sync. Check its permissions or refresh to try again.';if(data)renderCalendar();}return false;}
     })();
     calPending={range,promise};try{return await promise;}finally{if(calPending?.promise===promise)calPending=null;}
@@ -533,10 +698,10 @@
     eventSaving=value;const readonly=eventEditing?.editable===false;
     for(const field of eventFields)$(field).disabled=value||readonly;
     $('eventSave').disabled=value;$('eventDelete').disabled=value;$('eventCancel').disabled=value;
-    const period=currentPeriod();$('addEvent').disabled=!connected||value||calState?.from!==period.from||calState?.to!==period.to;
+    const period=currentPeriod();$('addEvent').disabled=!connected||value||calState?.from!==period.from||calState?.to!==period.to||calState?.primaryReady===false;
   }
   function openEvent(event=null){
-    if(!connected||eventSaving)return;
+    if(!connected||eventSaving||(!event&&calState?.primaryReady===false))return;
     const date=selected||dateKey(new Date());
     eventEditing=event?{...event}: {requestId:id(),editable:true};
     $('eventHeading').textContent=event?(event.editable?'Edit event':'Event details'):'Add event';
@@ -544,7 +709,7 @@
     $('eventDate').value=event?.date||date;$('eventEndDate').value=event?.endDate||date;
     $('eventStartTime').value=event?.startTime||'09:00';$('eventEndTime').value=event?.endTime||'10:00';
     $('eventLocation').value=event?.location||'';$('eventDescription').value=event?.description||'';
-    $('eventReadOnly').hidden=eventEditing.editable!==false;$('eventSave').hidden=eventEditing.editable===false;$('eventDelete').hidden=!event||eventEditing.editable===false;
+    $('eventReadOnly').textContent=event?.sourceId&&event.sourceId!=='family'?'This event belongs to '+event.sourceName+'. Edit it in its original calendar.':'Recurring events, invitations, and special events must be edited in Google Calendar.';$('eventReadOnly').hidden=eventEditing.editable!==false;$('eventSave').hidden=eventEditing.editable===false;$('eventDelete').hidden=!event||eventEditing.editable===false;
     $('eventCancel').textContent=eventEditing.editable===false?'Done':'Cancel';$('eventError').textContent='';
     updateEventTimes();eventBusy(false);$('eventDialog').showModal();
   }
@@ -571,12 +736,12 @@
         if(!result?.id)throw new Error('The event save was not confirmed.');
         eventEditing={...result};$('eventDelete').hidden=result.editable===false;
         if(!sameEvent(result,input))throw new Error('The returned event differs from your edits. Check Google Calendar or save the edits again.');
-        selected=result.date;calendarAnchor=result.date;if(data)renderCalendar();
+        resetCalendarFilter(false);selected=result.date;calendarAnchor=result.date;if(data)renderCalendar();
         if(data)renderMealSummary();if(!mealCache.has(selected))syncMealsWindow(weekStart(selected));
       }
       const ok=await syncCalendar(true);
       if(at!==generation)return false;
-      const idToFind=remove?edit.id:result.id,actual=calState?.events.find(e=>e.id===idToFind);
+      const idToFind=remove?edit.id:result.id,actual=calState?.events.find(e=>e.id===idToFind&&(!e.sourceId||e.sourceId==='family'));
       if(!ok||(remove?!!actual:!sameEvent(actual,input)))throw new Error('The calendar update could not be verified. Refresh and check Google Calendar before retrying.');
       $('eventError').textContent='';return true;
     }catch(e){if(at===generation)$('eventError').textContent=errorMessage(e);return false;}
@@ -585,12 +750,12 @@
   $('eventForm').onsubmit=async e=>{e.preventDefault();const payload=eventPayload();if(await commitCalendarEvent(payload))$('eventDialog').close();};
   $('eventDelete').onclick=async()=>{if(eventEditing?.id&&confirm('Delete this event from Google Calendar?')&&await commitCalendarEvent(null,true))$('eventDialog').close();};
   function clearCalendarState(){
-    calSeq++;calState=null;calPending=null;calNotice='';calendarAnchor='';selected='';eventEditing=null;eventBusy(false);
-    for(const name of ['eventDialog','layoutDialog'])if($(name).open)$(name).close();
+    calSeq++;sourceGeneration++;sourceSettings={sources:[],google:[]};setSourceBusy(false);closeSourceEditor();feedStates.clear();calendarFilter='';calState=null;calPending=null;calNotice='';calendarAnchor='';calendarTodayObserved='';selected='';eventEditing=null;eventBusy(false);
+    for(const name of ['eventDialog','layoutDialog','sourceDialog','themeDialog'])if($(name).open)$(name).close();
   }
   function render(){
     if(!data)return;
-    renderMembers();renderNotes();renderWeather();
+    applyTheme();renderMembers();renderNotes();renderWeather();
     renderCalendar();renderMealSummary();applyLayout();
     renderChores();
     $('saved').textContent=(live?'Last synced ':'Demo · saved locally · ')+fmt(new Date(data.now),{hour:'numeric',minute:'2-digit'});
@@ -737,7 +902,7 @@
     if(await mutate('archiveChore',[editingChore.id]))$('choreDialog').close();else $('choreError').textContent='Removal not confirmed. Refresh before retrying.';
   };
   function openProfile(member=null,isNew=false){
-    if(!connected||busy||syncing||photoBusy)return;editingMember=member?{...member,isNew}:null;$('profileLayout').hidden=!!member;selectedPhoto=null;$('profileName').value=member?member.name:data.name;$('photoInput').value='';$('photoError').textContent='';
+    if(!connected||busy||syncing||photoBusy)return;editingMember=member?{...member,isNew}:null;$('profileLayout').hidden=!!member;$('profileTheme').hidden=!!member;selectedPhoto=null;$('profileName').value=member?member.name:data.name;$('photoInput').value='';$('photoError').textContent='';
     const photo=member?memberPhotos.get(member.photoId):photoCache;$('preview').hidden=!photo;if(photo)$('preview').src=photo;else $('preview').removeAttribute('src');
     $('profileHeading').textContent=member?(isNew?'Add family member':'Edit '+member.name):'Family profile';$('archiveMember').hidden=!member||isNew;
     $('profileDialog').showModal();
@@ -1223,9 +1388,10 @@
   $('galleryStart').onclick=startSlideshow;
   $('slideLayer').onclick=stopSlideshow;
   $('slideLayer').onkeydown=e=>{e.preventDefault();stopSlideshow();};
-  for(const event of ['pointerdown','touchstart','keydown','wheel'])window.addEventListener(event,()=>{lastActivity=Date.now();},{passive:true});
+  for(const event of ['pointerdown','touchstart','keydown','wheel'])window.addEventListener(event,()=>{lastActivity=Date.now();if(calendarFilter)filterActivity=lastActivity;},{passive:true});
   setInterval(()=>{
-    if(!slidesActive&&slideshowPrefs.auto&&connected&&gallery.length&&!busy&&!galleryBusy&&!document.hidden&&!$('settingsDialog').open&&!$('layoutDialog').open&&!$('eventDialog').open&&!$('mealPlannerDialog').open&&!$('mealEditDialog').open&&!$('groceryDialog').open&&!$('forecastDialog').open&&!$('galleryDialog').open&&!$('profileDialog').open&&!$('choreDialog').open&&!$('completeDialog').open&&!$('noteDialog').open&&Date.now()-lastActivity>=slideshowPrefs.idle*60000)startSlideshow();
+    if(calendarFilter&&Date.now()-filterActivity>=60000)resetCalendarFilter();
+    if(!slidesActive&&slideshowPrefs.auto&&connected&&gallery.length&&!busy&&!galleryBusy&&!document.hidden&&!$('settingsDialog').open&&!$('sourceDialog').open&&!$('themeDialog').open&&!$('layoutDialog').open&&!$('eventDialog').open&&!$('mealPlannerDialog').open&&!$('mealEditDialog').open&&!$('groceryDialog').open&&!$('forecastDialog').open&&!$('galleryDialog').open&&!$('profileDialog').open&&!$('choreDialog').open&&!$('completeDialog').open&&!$('noteDialog').open&&Date.now()-lastActivity>=slideshowPrefs.idle*60000)startSlideshow();
   },5000);
   setInterval(()=>{if(connected&&navigator.onLine&&!galleryBusy)syncGallery();},120000);
 
@@ -1276,9 +1442,31 @@
     if(end<=start)throw new Error('The end must be after the start.');
     return {...input,id:eventId,requestId,start:start.toISOString(),end:end.toISOString(),lastDate:dateKey(new Date(end.getTime()-1)),startTime:input.allDay?'':input.startTime,endTime:input.allDay?'':input.endTime,editable:true,revision:new Date().toISOString()};
   }
+  const demoSourcesKey='family-calendar-sources-demo-v1';
+  function demoSourceList(){try{return JSON.parse(readStorage(demoSourcesKey)||'[]');}catch(_){return [];}}
+  function demoSourceEvent(source,from,to){
+    const today=dateKey(new Date());if(today<from||today>to)return [];
+    const payload={title:source.busyOnly?'Busy':'Sample appointment',date:today,endDate:today,startTime:'14:00',endTime:'15:00',allDay:false,location:'',description:''};
+    return [{...demoEvent(payload,'demo:'+source.id),sourceId:source.id,sourceName:source.name,color:source.color,memberId:source.memberId||'',editable:false,revision:''}];
+  }
+  function demoSourceApi(name,args){
+    const sources=demoSourceList(),google=[{id:'demo-work',name:'Sample work calendar'},{id:'demo-personal',name:'Sample personal calendar'}];
+    if(name==='getCalendarSources')return {sources,google,googleError:''};
+    if(name==='getSubscribedCalendarRange'){const s=sources.find(x=>x.id===args[1]);if(!s)throw new Error('Calendar not found.');return {id:s.id,from:args[2],to:args[3],events:demoSourceEvent(s,args[2],args[3]),warning:'Demo events only; no subscription is fetched.'};}
+    const index=sources.findIndex(s=>s.id===args[1]);
+    if(name==='removeCalendarSource'){if(index>=0)sources.splice(index,1);}
+    else{
+      const x=args[2];if(!x.name||!sourceColors.includes(x.color)||!['google','ical'].includes(x.kind))throw new Error('Choose valid calendar settings.');
+      if(x.kind==='google'&&!google.some(c=>c.id===x.googleId))throw new Error('Choose a Google calendar.');
+      if(x.kind==='ical'&&!x.url&&!sources[index]?.hasLink)throw new Error('Paste a subscription link.');
+      const record={id:args[1],kind:x.kind,name:x.name,memberId:x.memberId,color:x.color,busyOnly:x.busyOnly,googleId:x.kind==='google'?x.googleId:'',hasLink:x.kind==='ical'};
+      if(index<0){if(sources.length>=6)throw new Error('Up to six calendars.');sources.push(record);}else sources[index]=record;
+    }
+    writeStorage(demoSourcesKey,JSON.stringify(sources));return {ok:true};
+  }
   function demoCalendarApi(name,args){
     let events=demoCalendarEvents();
-    if(name==='getCalendarRange')return {from:args[1],to:args[2],events:events.filter(e=>e.date<=args[2]&&e.lastDate>=args[1]).sort((a,b)=>a.start.localeCompare(b.start)),truncated:false};
+    if(name==='getCalendarRange'){const sources=demoSourceList(),primary=events.filter(e=>e.date<=args[2]&&e.lastDate>=args[1]).map(e=>({...e,sourceId:'family',sourceName:'Family calendar',color:'#1e6e62'}));return {from:args[1],to:args[2],events:[...primary,...sources.filter(s=>s.kind==='google').flatMap(s=>demoSourceEvent(s,args[1],args[2]))].sort((a,b)=>a.start.localeCompare(b.start)),truncated:false,primaryReady:true,sources,warnings:[]};}
     let result;
     if(name==='createCalendarEvent'){
       const existing=events.find(e=>e.requestId===args[1]);if(existing)return existing;
@@ -1294,6 +1482,7 @@
     return result;
   }
   async function demoApi(name,...args){
+    if(['getCalendarSources','saveCalendarSource','removeCalendarSource','getSubscribedCalendarRange'].includes(name))return demoSourceApi(name,args);
     if(['getCalendarRange','createCalendarEvent','updateCalendarEvent','deleteCalendarEvent'].includes(name))return demoCalendarApi(name,args);
     if(['getMeals','saveMeal','removeMeal','getGroceries','addGroceries','setGroceryDone','archiveGrocery','clearPurchased'].includes(name)){
       let local={meals:[],groceries:[]};try{local=JSON.parse(readStorage(demoMealKey)||'null')||local}catch(_){}
@@ -1331,7 +1520,7 @@
     if(name==='getWeather')return {city:'Chatham-Kent, ON',temp:2,condition:'Cloudy',observedAt:'',stale:false};
     if(name==='getDashboard'){
       local.now=new Date().toISOString();writeStorage(demoKey,JSON.stringify(local));
-      return {...local,chores:local.chores.filter(c=>!c.archived).map(c=>({...c,repeatDays:c.repeatDays||0,due:c.due||'',rotation:c.rotation||[],completedById:c.done?(c.completedById||c.memberId||''):'',completedByName:c.completedByName||'',canUndo:!c.repeatDays||local.chores.some(n=>n.id===c.nextId&&!n.done&&!n.archived)}))};
+      return {...local,theme:local.theme||'sage',chores:local.chores.filter(c=>!c.archived).map(c=>({...c,repeatDays:c.repeatDays||0,due:c.due||'',rotation:c.rotation||[],completedById:c.done?(c.completedById||c.memberId||''):'',completedByName:c.completedByName||'',canUndo:!c.repeatDays||local.chores.some(n=>n.id===c.nextId&&!n.done&&!n.archived)}))};
     }
     if(name==='addChore'&&!local.chores.some(c=>c.id===args[1]))local.chores.push({id:args[1],title:args[2],done:false,memberId:args[3]||'',...(args[4]||{}),updated:new Date().toISOString()});
     if(name==='updateChore'){const c=local.chores.find(c=>c.id===args[1]&&!c.done&&!c.archived);if(!c)throw new Error('Chore not found.');Object.assign(c,{title:args[2],memberId:args[3],...args[4]});}
@@ -1367,6 +1556,7 @@
     if(name==='archiveMember')local.members=local.members.filter(m=>m.id!==args[1]);
     if(name==='saveNote'){let n=local.notes.find(n=>n.id===args[1]);if(!n){n={id:args[1]};local.notes.push(n);}n.text=args[2];}
     if(name==='archiveNote')local.notes=local.notes.filter(n=>n.id!==args[1]);
+    if(name==='saveHouseholdTheme'){if(!themeOptions.some(t=>t[0]===args[1]))throw new Error('Invalid theme.');local.theme=args[1];}
     if(name==='saveProfileName')local.name=args[1];
     if(name==='uploadProfilePhoto'){local.photo='data:image/jpeg;base64,'+args[1];local.photoId=id();}
     writeStorage(demoKey,JSON.stringify(local));return {ok:true};

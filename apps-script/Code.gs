@@ -223,7 +223,7 @@ function getDashboard(key, includePhoto, knownPhotoIds, separateCalendar) {
   } catch (_) { calendarError = 'Calendar could not be read. Check its ID and permissions.'; }
   return {
     name, photoId, photo, photoError, chores, members, notes, events, calendarName, calendarError,
-    now: now.toISOString(), timeZone: CONFIG.TIME_ZONE
+    now: now.toISOString(), timeZone: CONFIG.TIME_ZONE, theme: householdTheme_(p)
   };
 }
 
@@ -851,18 +851,127 @@ function eventDto_(e){
     startTime:allDay?'':Utilities.formatDate(start,CONFIG.TIME_ZONE,'HH:mm'),endTime:allDay?'':Utilities.formatDate(end,CONFIG.TIME_ZONE,'HH:mm'),
     location,description,editable:!!revision&&eventEditable_(e),revision};
 }
-function getCalendarRange(key,from,to){
-  authorized_(key);calendarDate_(from);calendarDate_(to);
-  if(to<from||mealDate_(to)-mealDate_(from)>41*86400000)throw new Error('Select up to 42 calendar days.');
-  // The one-day buffer covers all-day events on calendars in another timezone.
-  const cal=familyCalendar_(),start=calendarLocal_(calendarShift_(from,-1),'00:00'),end=calendarLocal_(calendarShift_(to,2),'00:00');
-  let skipped=0;const events=[];
+// Calendar settings are private script properties. Subscription URLs are never
+// returned to the browser, and are not written into the GitHub repository.
+const SOURCE_PREF='CALENDAR_SOURCES_V1',SOURCE_COLORS=['#527ac0','#b36a40','#8b65b4','#397d8d','#b45378','#6a843b','#1e6e62'];
+const THEMES=['sage','blue','sand','rose'];
+function getSources_(p){
+  let list=[];try{list=JSON.parse(p.getProperty(SOURCE_PREF)||'[]');}catch(_){throw new Error('Calendar settings could not be read.');}
+  if(!Array.isArray(list))throw new Error('Calendar settings could not be read.');
+  return list;
+}
+function sourcePublic_(s){return {id:s.id,kind:s.kind,name:s.name,color:s.color,memberId:s.memberId||'',busyOnly:!!s.busyOnly,googleId:s.kind==='google'?s.target:'',hasLink:s.kind==='ical'};}
+function householdTheme_(p){const t=p.getProperty('HOUSEHOLD_THEME_V1');return THEMES.includes(t)?t:'sage';}
+function saveHouseholdTheme(key,theme){
+  const p=authorized_(key);if(!THEMES.includes(theme))throw new Error('Choose an available theme.');
+  p.setProperty('HOUSEHOLD_THEME_V1',theme);return {ok:true};
+}
+function sourceUrl_(raw){
+  if(typeof raw!=='string'||raw.length>1200)throw new Error('Enter a valid calendar subscription link.');
+  const url=raw.trim().replace(/^webcal:\/\//i,'https://');
+  // Restrict server fetches to known provider calendar publication endpoints.
+  // No credentials, arbitrary hosts, ports, fragments, or redirects.
+  const m=/^https:\/\/([a-z0-9.-]+)(\/[^\s#\\]*)$/i.exec(url);
+  if(!m||/[^\x21-\x7e]/.test(url))throw new Error('Use an HTTPS or webcal subscription link.');
+  const host=m[1].toLowerCase(),path=m[2];
+  const allowed=(/^(?:p\d+-)?caldav\.icloud\.com$/.test(host)&&/^\/published\//i.test(path))||
+    (['outlook.office365.com','outlook.office.com','outlook.live.com','outlook.com'].includes(host)&&/^\/owa\/calendar\//i.test(path))||
+    (['calendar.google.com','www.google.com'].includes(host)&&/^\/calendar\/ical\//i.test(path));
+  if(!allowed)throw new Error('Direct links support iCloud, Outlook and Google iCal publication links. Other feeds can be subscribed to in Google Calendar first.');
+  return url;
+}
+function availableGoogle_(primary){
+  const own=primary.getId();
+  return CalendarApp.getAllCalendars().filter(c=>c.getId()!==own).slice(0,200).map(c=>({id:c.getId(),name:String(c.getName()||'Calendar')}));
+}
+function getCalendarSources(key){
+  const p=authorized_(key),sources=getSources_(p).map(sourcePublic_);let google=[],googleError='';
+  try{google=availableGoogle_(familyCalendar_());}catch(_){googleError='Google calendar list unavailable. Check sharing permissions.';}
+  return {sources,google,googleError};
+}
+function saveCalendarSource(key,id,input){
+  const p=authorized_(key);
+  if(!validId_(id)||!input||!['google','ical'].includes(input.kind)||!SOURCE_COLORS.includes(input.color)||typeof input.busyOnly!=='boolean')throw new Error('Invalid calendar settings.');
+  const name=text_(input.name,60),memberId=String(input.memberId||'');
+  if(memberId)checkMember_(ensureTables_(sheets_(p)),memberId);
+  return locked_(()=>{
+    const sources=getSources_(p),index=sources.findIndex(s=>s.id===id),old=sources[index];
+    if(index<0&&sources.length>=6)throw new Error('Up to six extra calendars are supported.');
+    let target;
+    if(input.kind==='google'){
+      if(typeof input.googleId!=='string'||!availableGoogle_(familyCalendar_()).some(c=>c.id===input.googleId))throw new Error('Choose a calendar shared with the Google account hosting the app.');
+      target=input.googleId;
+    }else{
+      target=input.url?sourceUrl_(input.url):old?.kind==='ical'?old.target:'';
+      if(!target)throw new Error('Paste a calendar subscription link.');
+    }
+    if(sources.some(s=>s.id!==id&&s.kind===input.kind&&s.target===target))throw new Error('This calendar is already connected.');
+    const record={id,kind:input.kind,name,memberId,color:input.color,busyOnly:input.busyOnly,target};
+    if(index<0)sources.push(record);else sources[index]=record;
+    const encoded=JSON.stringify(sources),bytes=encodeURIComponent(encoded).replace(/%[\da-f]{2}/gi,'x').length;
+    if(bytes>8500)throw new Error('Calendar settings are too large. Try shorter links or fewer calendars.');
+    p.setProperty(SOURCE_PREF,encoded);return {ok:true};
+  });
+}
+function removeCalendarSource(key,id){
+  const p=authorized_(key);if(!validId_(id))throw new Error('Invalid calendar.');
+  return locked_(()=>{p.setProperty(SOURCE_PREF,JSON.stringify(getSources_(p).filter(s=>s.id!==id)));return {ok:true};});
+}
+function sourceEvent_(event,source){
+  // An event from a secondary calendar must not be editable via the primary
+  // calendar mutation endpoints, even when its provider ID happens to match.
+  const e={...event,id:'source:'+source.id+':'+hash_(event.id+'|'+event.start).slice(0,40),sourceId:source.id,sourceName:source.name,color:source.color,
+    memberId:source.memberId||'',editable:false,revision:''};
+  if(source.busyOnly){e.title='Busy';e.location='';e.description='';}
+  return e;
+}
+function readGoogleRange_(cal,from,to){
+  const start=calendarLocal_(calendarShift_(from,-1),'00:00'),end=calendarLocal_(calendarShift_(to,2),'00:00'),events=[];let skipped=0;
   for(const item of cal.getEvents(start,end)){
-    try{const event=eventDto_(item);if(event.date<=to&&event.lastDate>=from)events.push(event);}
-    catch(_){skipped++;}
+    try{const event=eventDto_(item);if(event.date<=to&&event.lastDate>=from)events.push(event);}catch(_){skipped++;}
+  }
+  return {events,skipped};
+}
+function calendarRangeGuard_(from,to){
+  calendarDate_(from);calendarDate_(to);
+  if(to<from||mealDate_(to)-mealDate_(from)>41*86400000)throw new Error('Select up to 42 calendar days.');
+}
+function getCalendarRange(key,from,to){
+  const p=authorized_(key);calendarRangeGuard_(from,to);
+  const sources=getSources_(p),warnings=[],events=[];let primaryReady=false,skipped=0;
+  try{
+    const r=readGoogleRange_(familyCalendar_(),from,to);events.push(...r.events.map(e=>({...e,sourceId:'family',sourceName:'Family calendar',color:'#1e6e62',memberId:''})));skipped+=r.skipped;primaryReady=true;
+  }catch(_){warnings.push('Family calendar unavailable. Check Google permissions.');}
+  for(const source of sources.filter(s=>s.kind==='google')){
+    try{
+      const cal=CalendarApp.getCalendarById(source.target);if(!cal)throw new Error('Unavailable');
+      const r=readGoogleRange_(cal,from,to);events.push(...r.events.map(e=>sourceEvent_(e,source)));
+      if(r.skipped)warnings.push(source.name+': some events could not be read.');
+    }catch(_){warnings.push(source.name+': calendar unavailable. Check sharing permissions.');}
   }
   events.sort((a,b)=>a.start.localeCompare(b.start));
-  return {from,to,events:events.slice(0,500),truncated:events.length>500,skipped};
+  return {from,to,events:events.slice(0,500),truncated:events.length>500,skipped,warnings,primaryReady,sources:sources.map(sourcePublic_)};
+}
+function getSubscribedCalendarRange(key,id,from,to){
+  const p=authorized_(key);calendarRangeGuard_(from,to);
+  const source=getSources_(p).find(s=>s.id===id&&s.kind==='ical');
+  if(!source)throw new Error('Subscription not found.');
+  const url=sourceUrl_(source.target),cacheKey='ics8:'+hash_(JSON.stringify(source)+'|'+from+'|'+to),cache=CacheService.getScriptCache();
+  let cached=null;try{cached=JSON.parse(cache.get(cacheKey)||'null');}catch(_){}
+  if(cached&&Date.now()-cached.fetched<5*60000)return cached;
+  try{
+    const response=UrlFetchApp.fetch(url,{muteHttpExceptions:true,followRedirects:false,validateHttpsCertificates:true,headers:{Accept:'text/calendar'}});
+    if(response.getResponseCode()!==200)throw new Error('Calendar feed unavailable');
+    const body=response.getContentText();
+    if(body.length>2000000)throw new Error('Calendar feed too large');
+    const result=icalRange_(body,from,to);
+    const data={id,from,to,events:result.events.slice(0,250).map(e=>sourceEvent_(e,source)),warning:result.issues||result.events.length>250?'Some subscription events could not be displayed. Check the original calendar.':'',fetched:Date.now()};
+    try{const json=JSON.stringify(data);if(encodeURIComponent(json).replace(/%[\da-f]{2}/gi,'x').length<95000)cache.put(cacheKey,json,21600);}catch(_){}
+    return data;
+  }catch(_){
+    if(cached)return {...cached,warning:'Subscription refresh failed; showing last downloaded events.'};
+    return {id,from,to,events:[],warning:'Subscription unavailable. Check the link or use Google Calendar’s From URL subscription.',fetched:0};
+  }
 }
 function calendarEventId_(id){
   if(typeof id!=='string'||!id||id.length>1024||/[\x00-\x1f\x7f]/.test(id))throw new Error('Invalid event ID.');
@@ -915,4 +1024,172 @@ function deleteCalendarEvent(key,id,revision){
     requireEditableEvent_(cal,id,revision).deleteEvent();
     return {ok:true};
   });
+}
+
+// Bounded iCalendar reader. Unsupported recurrence/timezone forms are
+// reported as incomplete instead of inventing appointments.
+const ICAL_DAY=86400000,ICAL_WEEKDAYS=['SU','MO','TU','WE','TH','FR','SA'];
+const ICAL_WINDOWS={'Eastern Standard Time':'America/Toronto','Central Standard Time':'America/Chicago','Mountain Standard Time':'America/Denver','Pacific Standard Time':'America/Los_Angeles','Atlantic Standard Time':'America/Halifax','Newfoundland Standard Time':'America/St_Johns','GMT Standard Time':'Europe/London','W. Europe Standard Time':'Europe/Berlin','UTC':'UTC'};
+function icalProperty_(line){
+  let quote=false,index=-1;
+  for(let i=0;i<line.length;i++){if(line[i]==='"')quote=!quote;if(line[i]===':'&&!quote){index=i;break;}}
+  if(index<1)return null;
+  const bits=line.slice(0,index).match(/(?:[^;"]|"[^"]*")+/g)||[],name=String(bits.shift()||'').toUpperCase(),params={};
+  for(const b of bits){const j=b.indexOf('=');if(j>0)params[b.slice(0,j).toUpperCase()]=b.slice(j+1).replace(/^"|"$/g,'');}
+  return {name,params,value:line.slice(index+1)};
+}
+function icalText_(v){return String(v||'').replace(/\\([nN,;\\])/g,(_,c)=>c==='n'||c==='N'?'\n':c);}
+function icalFirst_(event,name){return event[name]?.[0];}
+function icalZone_(raw){
+  let zone=ICAL_WINDOWS[raw]||raw||CONFIG.TIME_ZONE;
+  if(zone==='Etc/UTC'||zone==='GMT')zone='UTC';
+  if(zone!=='UTC'&&!/^[A-Za-z][A-Za-z0-9_+\-]+(?:\/[A-Za-z0-9_+\-]+)+$/.test(zone))throw new Error('Unsupported timezone');
+  // Validate known IANA names when Intl is available; never silently use
+  // an unknown Windows or custom VTIMEZONE identifier.
+  if(typeof Intl!=='undefined')new Intl.DateTimeFormat('en-CA',{timeZone:zone});
+  return zone;
+}
+function icalStamp_(prop,defaultZone){
+  if(!prop)throw new Error('Missing date');
+  const m=/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/.exec(prop.value);
+  if(!m)throw new Error('Unsupported date');
+  const y=+m[1],mon=+m[2],day=+m[3],h=+(m[4]||0),min=+(m[5]||0),sec=+(m[6]||0);
+  const wall=Date.UTC(y,mon-1,day,h,min,sec),d=new Date(wall);
+  if(y<1900||y>2200||d.getUTCFullYear()!==y||d.getUTCMonth()!==mon-1||d.getUTCDate()!==day||h>23||min>59||sec>59)throw new Error('Invalid date');
+  const allDay=!m[4];return {wall,allDay,zone:allDay?CONFIG.TIME_ZONE:m[7]?'UTC':icalZone_(prop.params.TZID||defaultZone)};
+}
+function icalInstant_(stamp){
+  if(stamp.zone==='UTC'&&!stamp.allDay)return stamp.wall;
+  const value=new Date(stamp.wall).toISOString().slice(0,19).replace('T',' ');
+  const date=Utilities.parseDate(value,stamp.zone,'yyyy-MM-dd HH:mm:ss');
+  if(!Number.isFinite(date.getTime()))throw new Error('Invalid timezone conversion');
+  return date.getTime();
+}
+function icalKey_(stamp){return stamp.allDay?'D:'+new Date(stamp.wall).toISOString().slice(0,10):'T:'+icalInstant_(stamp);}
+function icalDuration_(event,start,zone){
+  const finish=icalFirst_(event,'DTEND'),duration=icalFirst_(event,'DURATION');let ms;
+  if(finish){const end=icalStamp_(finish,zone);if(end.allDay!==start.allDay)throw new Error('Mixed event dates');ms=start.allDay?end.wall-start.wall:icalInstant_(end)-icalInstant_(start);}
+  else if(duration){
+    const m=/^P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/.exec(duration.value);
+    if(!m)throw new Error('Unsupported duration');ms=(+(m[1]||0)*7+ +(m[2]||0))*ICAL_DAY+(+(m[3]||0)*3600+ +(m[4]||0)*60+ +(m[5]||0))*1000;
+  }else ms=start.allDay?ICAL_DAY:1000;
+  if(!Number.isFinite(ms)||ms<0||ms>366*ICAL_DAY||(start.allDay&&ms%ICAL_DAY))throw new Error('Unsupported event duration');
+  return Math.max(ms,start.allDay?ICAL_DAY:1000);
+}
+function icalDto_(event,stamp,duration,uid,from,to){
+  const start=icalInstant_(stamp),end=stamp.allDay?icalInstant_({...stamp,wall:stamp.wall+duration}):start+duration;
+  const date=stamp.allDay?new Date(stamp.wall).toISOString().slice(0,10):Utilities.formatDate(new Date(start),CONFIG.TIME_ZONE,'yyyy-MM-dd');
+  const lastDate=stamp.allDay?new Date(stamp.wall+duration-1).toISOString().slice(0,10):Utilities.formatDate(new Date(end-1),CONFIG.TIME_ZONE,'yyyy-MM-dd');
+  if(date>to||lastDate<from)return null;
+  return {id:uid+'|'+icalKey_(stamp),title:icalText_(icalFirst_(event,'SUMMARY')?.value).slice(0,200)||'(Untitled)',date,lastDate,
+    endDate:stamp.allDay?lastDate:Utilities.formatDate(new Date(end),CONFIG.TIME_ZONE,'yyyy-MM-dd'),start:new Date(start).toISOString(),end:new Date(end).toISOString(),allDay:stamp.allDay,
+    startTime:stamp.allDay?'':Utilities.formatDate(new Date(start),CONFIG.TIME_ZONE,'HH:mm'),endTime:stamp.allDay?'':Utilities.formatDate(new Date(end),CONFIG.TIME_ZONE,'HH:mm'),
+    location:icalText_(icalFirst_(event,'LOCATION')?.value).slice(0,250),description:icalText_(icalFirst_(event,'DESCRIPTION')?.value).slice(0,1500),editable:false,revision:''};
+}
+function icalRule_(value){
+  const r={};for(const pair of value.toUpperCase().split(';')){const [k,v,...more]=pair.split('=');if(!k||!v||more.length||r[k])throw new Error('Unsupported recurrence');r[k]=v;}
+  if(!['DAILY','WEEKLY','MONTHLY','YEARLY'].includes(r.FREQ)||Object.keys(r).some(k=>!['FREQ','INTERVAL','COUNT','UNTIL','BYDAY','BYMONTH','BYMONTHDAY','BYSETPOS','WKST'].includes(k)))throw new Error('Unsupported recurrence');
+  const nums=(key,min,max,nonzero=false)=>{if(!r[key])return [];const a=r[key].split(',').map(Number);if(a.some(v=>!Number.isInteger(v)||v<min||v>max||(nonzero&&v===0)))throw new Error('Unsupported recurrence');return a;};
+  const one=(k,max)=>{if(!r[k])return null;if(!/^\d+$/.test(r[k])||+r[k]<1||+r[k]>max)throw new Error('Unsupported recurrence');return +r[k];};
+  const byday=(r.BYDAY||'').split(',').filter(Boolean).map(v=>{const m=/^([+-]?\d{1,2})?(SU|MO|TU|WE|TH|FR|SA)$/.exec(v);if(!m||(m[1]&&(!+m[1]||Math.abs(+m[1])>53||!['MONTHLY','YEARLY'].includes(r.FREQ))))throw new Error('Unsupported weekday');return {n:+(m[1]||0),day:ICAL_WEEKDAYS.indexOf(m[2])};});
+  const wkst=ICAL_WEEKDAYS.indexOf(r.WKST||'MO');if(wkst<0)throw new Error('Unsupported week start');
+  if(r.COUNT&&r.UNTIL)throw new Error('Unsupported recurrence');
+  return {freq:r.FREQ,interval:one('INTERVAL',10000)||1,count:one('COUNT',1000000),until:r.UNTIL,byday,months:nums('BYMONTH',1,12),monthdays:nums('BYMONTHDAY',-31,31,true),positions:nums('BYSETPOS',-366,366,true),wkst};
+}
+function icalMonthLen_(y,m){return new Date(Date.UTC(y,m+1,0)).getUTCDate();}
+function icalRuleDates_(start,rule,from,to,duration,emit,budget){
+  const first=new Date(start.wall),base=Date.UTC(first.getUTCFullYear(),first.getUTCMonth(),first.getUTCDate()),time=start.wall-base;
+  const endLimit=mealDate_(to)+3*ICAL_DAY,lower=mealDate_(from)-duration-3*ICAL_DAY;
+  let origin=base;
+  if(rule.freq==='WEEKLY')origin=base-((first.getUTCDay()-rule.wkst+7)%7)*ICAL_DAY;
+  if(rule.freq==='MONTHLY')origin=Date.UTC(first.getUTCFullYear(),first.getUTCMonth(),1);
+  if(rule.freq==='YEARLY')origin=Date.UTC(first.getUTCFullYear(),0,1);
+  const period=(k)=>{
+    const n=k*rule.interval,d=new Date(origin);
+    if(rule.freq==='DAILY')return [origin+n*ICAL_DAY,origin+(n+1)*ICAL_DAY];
+    if(rule.freq==='WEEKLY')return [origin+n*7*ICAL_DAY,origin+(n+1)*7*ICAL_DAY];
+    if(rule.freq==='MONTHLY')return [Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+n,1),Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+n+1,1)];
+    return [Date.UTC(d.getUTCFullYear()+n,0,1),Date.UTC(d.getUTCFullYear()+n+1,0,1)];
+  };
+  let until=null;if(rule.until)until=icalStamp_({value:rule.until,params:{}},start.zone);
+  let count=1,k=0;
+  // With no COUNT, skip whole periods before the requested range. COUNT
+  // rules must count from DTSTART, including earlier occurrences.
+  if(!rule.count&&lower>origin){
+    const d=new Date(lower),o=new Date(origin),delta=rule.freq==='DAILY'?(lower-origin)/ICAL_DAY:rule.freq==='WEEKLY'?(lower-origin)/(7*ICAL_DAY):rule.freq==='MONTHLY'?(d.getUTCFullYear()-o.getUTCFullYear())*12+d.getUTCMonth()-o.getUTCMonth():d.getUTCFullYear()-o.getUTCFullYear();
+    k=Math.max(0,Math.floor(delta/rule.interval)-1);
+  }
+  for(;k<100000;k++){
+    const [lo,hi]=period(k);if(lo>endLimit||!Number.isFinite(lo)||rule.count&&count>=rule.count)break;
+    if(until&&lo>until.wall+2*ICAL_DAY)break;
+    const candidates=[];
+    for(let day=lo;day<hi;day+=ICAL_DAY){
+      if(--budget.left<0)throw new Error('Recurrence expansion limit');
+      const d=new Date(day),y=d.getUTCFullYear(),m=d.getUTCMonth(),dom=d.getUTCDate(),wd=d.getUTCDay(),ml=icalMonthLen_(y,m);
+      if(rule.months.length&&!rule.months.includes(m+1))continue;
+      if(rule.monthdays.length&&!rule.monthdays.some(n=>n>0?n===dom:ml+1+n===dom))continue;
+      if(rule.byday.length){
+        const match=rule.byday.some(x=>{
+          if(x.day!==wd)return false;if(!x.n)return true;
+          if(rule.freq==='YEARLY'&&!rule.months.length){const doy=Math.floor((day-Date.UTC(y,0,1))/ICAL_DAY)+1,len=(Date.UTC(y+1,0,1)-Date.UTC(y,0,1))/ICAL_DAY;return x.n>0?Math.ceil(doy/7)===x.n:-Math.ceil((len-doy+1)/7)===x.n;}
+          return x.n>0?Math.ceil(dom/7)===x.n:-Math.ceil((ml-dom+1)/7)===x.n;
+        });if(!match)continue;
+      }else if(rule.freq==='WEEKLY'&&wd!==first.getUTCDay())continue;
+      else if(['MONTHLY','YEARLY'].includes(rule.freq)&&!rule.monthdays.length&&dom!==first.getUTCDate())continue;
+      if(rule.freq==='YEARLY'&&!rule.months.length&&!rule.monthdays.length&&!rule.byday.length&&m!==first.getUTCMonth())continue;
+      candidates.push(day+time);
+    }
+    const dates=rule.positions.length?Array.from(new Set(rule.positions.map(n=>candidates[n>0?n-1:candidates.length+n]).filter(n=>n!==undefined))).sort((a,b)=>a-b):candidates;
+    for(const wall of dates){
+      if(wall<=start.wall)continue;
+      const stamp={...start,wall};
+      if(until&&(until.zone==='UTC'&&!until.allDay?icalInstant_(stamp)>icalInstant_(until):wall>until.wall+(until.allDay?ICAL_DAY-1:0)))return;
+      if(rule.count&&count>=rule.count)return;
+      count++;
+      if(wall>=lower&&wall<=endLimit)emit(stamp);
+    }
+  }
+}
+function icalRange_(body,from,to){
+  if(typeof body!=='string'||!/^\s*(?:\uFEFF)?BEGIN:VCALENDAR\b/i.test(body))throw new Error('Not an iCalendar feed');
+  const events=[],stack=[],budget={left:200000},groups=new Map();let zone=CONFIG.TIME_ZONE,current=null,issues=0;
+  for(const line of body.replace(/\r\n|\r/g,'\n').replace(/\n[ \t]/g,'').split('\n')){
+    const p=icalProperty_(line);if(!p)continue;
+    if(p.name==='BEGIN'){stack.push(p.value.toUpperCase());if(p.value.toUpperCase()==='VEVENT'&&stack.length===2)current={};continue;}
+    if(p.name==='END'){if(stack.pop()!==p.value.toUpperCase())throw new Error('Malformed iCalendar');if(p.value.toUpperCase()==='VEVENT'&&current){const uid=icalFirst_(current,'UID')?.value;if(uid){if(!groups.has(uid))groups.set(uid,[]);groups.get(uid).push(current);}else issues++;current=null;}continue;}
+    if(stack.length===1&&p.name==='X-WR-TIMEZONE')zone=p.value;
+    if(current&&stack.length===2)(current[p.name]||(current[p.name]=[])).push(p);
+  }
+  if(stack.length)throw new Error('Incomplete iCalendar');
+  const cancelled=e=>icalFirst_(e,'STATUS')?.value.toUpperCase()==='CANCELLED';
+  const seq=e=>Number(icalFirst_(e,'SEQUENCE')?.value)||0;
+  for(const [uid,items] of groups){
+    if(events.length>=500||budget.left<0){issues++;break;}
+    const masters=items.filter(e=>!e['RECURRENCE-ID']).sort((a,b)=>seq(b)-seq(a)),master=masters[0];
+    if(master&&cancelled(master))continue;
+    const overrides=new Map();
+    for(const e of items.filter(e=>e['RECURRENCE-ID'])){
+      try{const p=icalFirst_(e,'RECURRENCE-ID');if(p.params.RANGE)issues++;const key=icalKey_(icalStamp_(p,icalFirst_(master||e,'DTSTART')?.params.TZID||zone));if(!overrides.has(key)||seq(e)>=seq(overrides.get(key)))overrides.set(key,e);}catch(_){issues++;}
+    }
+    if(master){
+      try{
+        const start=icalStamp_(icalFirst_(master,'DTSTART'),zone),duration=icalDuration_(master,start,zone),excluded=new Set(),seen=new Set();
+        for(const prop of master.EXDATE||[])for(const v of prop.value.split(',')){try{excluded.add(icalKey_(icalStamp_({...prop,value:v},start.zone)));}catch(_){issues++;}}
+        const emit=stamp=>{
+          if(events.length>=500){issues++;return;}
+          const key=icalKey_(stamp);if(seen.has(key)||excluded.has(key)||overrides.has(key))return;seen.add(key);
+          const ev=icalDto_(master,stamp,duration,uid,from,to);if(ev)events.push(ev);
+        };
+        emit(start);
+        for(const prop of master.RDATE||[])for(const v of prop.value.split(',')){try{emit(icalStamp_({...prop,value:v},start.zone));}catch(_){issues++;}}
+        for(const prop of master.RRULE||[]){try{icalRuleDates_(start,icalRule_(prop.value),from,to,duration,emit,budget);}catch(_){issues++;}}
+        if(master.EXRULE)issues++;
+      }catch(_){issues++;}
+    }
+    for(const e of overrides.values()){
+      if(cancelled(e))continue;
+      try{const stamp=icalStamp_(icalFirst_(e,'DTSTART'),zone),duration=icalDuration_(e,stamp,zone),ev=icalDto_(e,stamp,duration,uid,from,to);if(ev)events.push(ev);}catch(_){issues++;}
+    }
+  }
+  return {events:events.sort((a,b)=>a.start.localeCompare(b.start)),issues};
 }
