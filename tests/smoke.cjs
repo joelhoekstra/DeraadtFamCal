@@ -140,6 +140,26 @@ async function run(){
   await page.getByRole('button',{name:'Taylor',exact:true}).locator('img').waitFor();
   await page.getByRole('button',{name:'Bring lunch and shoes'}).waitFor();
   await page.getByText('Sample weather · demo').waitFor();
+  await page.locator('#settingsButton').click();
+  await page.locator('#settingsWeather').click();
+  await page.locator('#weatherSearch').fill('Pain Court');
+  await page.locator('#weatherSearchButton').click();
+  await page.locator('#weatherSearchResults button').filter({hasText:'Pain Court'}).click();
+  await page.locator('#weatherPlaceList').getByText('Pain Court, Ontario, Canada').waitFor();
+  await page.locator('#weatherPlaceList .weather-list-row').filter({hasText:'Pain Court'}).getByRole('button',{name:'Make home'}).click();
+  await page.locator('#weatherPlaceList .weather-list-row').filter({hasText:'Pain Court'}).getByText('Home location').waitFor();
+  await page.locator('#weatherPlacesClose').click();
+  await page.locator('#settingsClose').click();
+  await page.waitForFunction(()=>document.getElementById('weatherTemp').textContent==='5°C');
+  await page.locator('#weatherSwitch').selectOption('default');
+  await page.waitForFunction(()=>document.getElementById('weatherTemp').textContent==='2°C');
+  await page.locator('#weatherButton').click();
+  await page.locator('#forecastGrid .forecast-day').first().waitFor();
+  await page.locator('#forecastWeatherSwitch').selectOption('geo-1');
+  await page.locator('#forecastGrid .forecast-day').first().waitFor();
+  assert.match(await page.locator('#forecastCity').textContent(),/Pain Court/);
+  await page.locator('#forecastClose').click();
+
   assert.equal(await page.locator('#personName').textContent(),'Test household');
   await page.locator('#completedChores summary').click();
   assert.equal(await page.getByRole('button',{name:'Mark incomplete: Water the plants'}).count(),1);

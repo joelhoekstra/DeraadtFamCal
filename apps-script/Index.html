@@ -40,6 +40,15 @@
     :root[data-theme=rose]{--paper:#faf0f3;--ink:#452f3a;--muted:#7a6171;--line:#eadbe1;--accent:#9d4d6d;--light:#f5e1e9;--surface:#fdf7f9;--surface-alt:#f1e3e9}
     .theme-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}.theme-option{display:grid;gap:8px;justify-items:center;padding:12px;border:2px solid var(--line)}.theme-option[aria-pressed=true]{border-color:var(--accent);background:var(--light)}.theme-chip{display:grid;place-items:center;width:100%;height:70px;border:1px solid;border-radius:9px}.theme-chip span{width:65%;height:20px;border-radius:5px}.source-dialog{max-height:calc(100vh - 24px);overflow:auto}.source-dialog select,#calendarFilter{font:inherit}.source-row{display:flex;flex-direction:column;gap:4px;text-align:left;width:100%;padding:13px;margin-bottom:8px;border:1px solid var(--line);border-radius:10px}.source-name{border-left:5px solid var(--accent);padding-left:9px;overflow-wrap:anywhere}.calendar-filter{display:flex;align-items:center;gap:8px;margin:0 0 12px;flex-wrap:wrap}.calendar-filter label{font-size:.8rem;color:var(--muted)}.calendar-filter select{flex:1 1 140px;min-width:0;font-size:.85rem;padding:8px}.calendar-filter button{font-size:.8rem;min-height:44px;padding:8px}.calendar-filter.is-filtered{background:#f6ead3;border-radius:10px;padding:9px}.event-source{display:block;font-size:.72rem;color:var(--muted);font-weight:550;margin-top:3px}.cal-preview{border-left:3px solid var(--accent)}.day-agenda{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:10px}.day-agenda.focus-day{background:var(--light);border-color:var(--accent)}.day-agenda .agenda-day-title{padding:4px 0;background:none;border:0;min-height:40px;text-align:left;font-size:1rem;width:100%;color:var(--ink)}.day-agenda.focus-day .agenda-day-title{font-size:1.26rem}.day-agenda .event{padding:10px 0;background:transparent}.day-agenda .compact-event{padding:7px 0;min-height:44px;font-size:.9rem}.day-agenda .empty{padding:4px 0;margin:0}.day-agenda .agenda-more{background:none;border:0;font-size:.8rem;color:var(--accent);min-height:38px;padding:4px}.calendar-view-tabs button{font-size:.85rem}
     @media(max-width:540px){.calendar-view-tabs button{padding:6px 3px;font-size:.76rem}.day-agenda{padding:8px 10px}.theme-chip{height:53px}.calendar-filter label{display:none}}
+      .weather-panel{min-width:0;max-width:48%;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+    .weather-panel button.weather{max-width:100%;width:100%;padding:6px 8px}
+    .weather-switch{max-width:100%;width:auto;min-height:38px;font-size:.78rem;margin:0;padding:5px}
+    .weather-list-row{border-bottom:1px solid var(--line);padding:12px 0;display:flex;flex-direction:column;gap:7px}
+    .weather-list-row .actions{margin:0;justify-content:flex-start}
+    .weather-list-row button{font-size:.85rem}
+    .weather-place-results{display:grid;gap:8px;margin-top:10px}
+    .weather-place-results button{text-align:left}
+    #weatherPlaceMessage{min-height:1em}
   </style>
 </head>
 <body>
@@ -57,7 +66,7 @@
   <main id="app" class="shell" hidden>
     <header class="header">
       <div><div id="date" class="date"></div><div id="clock" class="clock"></div></div>
-      <button type="button" class="weather" id="weatherButton" aria-label="Open 14-day weather forecast"><span id="weatherCity" class="sub">Local weather</span><strong id="weatherTemp">—</strong><span id="weatherCondition" class="sub">Loading weather…</span><span id="weatherUpdated" class="sub"></span><span class="forecast-link">14-day forecast ›</span></button>
+      <div id="weatherPanel" class="weather-panel"><select id="weatherSwitch" class="field weather-switch" aria-label="Weather location" hidden></select><button type="button" class="weather" id="weatherButton" aria-label="Open 14-day weather forecast"><span id="weatherCity" class="sub">Local weather</span><strong id="weatherTemp">—</strong><span id="weatherCondition" class="sub">Loading weather…</span><span id="weatherUpdated" class="sub"></span><span class="forecast-link">14-day forecast ›</span></button></div>
     </header>
     <section id="sectionMembers" class="members-section" aria-label="Family members"><div class="heading"><h2 id="personName">Family</h2><div class="member-controls"><button id="galleryButton">Photos</button><button id="editMember" hidden>Edit person</button><button class="section-toggle" id="toggleMembers" type="button" aria-label="Collapse family profiles">−</button></div></div><div id="bodyMembers"><div id="memberList" class="memberbar"></div></div></section>
     <div id="status" class="status" role="status"><span id="statusText">Connecting…</span><button id="refresh">Refresh</button></div>
@@ -102,7 +111,7 @@
     </form>
   </dialog>
   <dialog id="completeDialog"><h2>Who completed it?</h2><p id="completeChoreName"></p><form id="completeForm"><label for="completePerson">Person</label><select id="completePerson" class="field"></select><div id="completeError" class="error" role="alert"></div><div class="actions"><button id="completeSave" class="primary" type="submit">Complete</button><button id="completeCancel" type="button">Cancel</button></div></form></dialog>
-  <dialog id="settingsDialog" class="settings-dialog"><div class="meal-dialog-top"><h2>Settings</h2><button id="settingsClose" type="button">Done</button></div><div class="settings-actions"><button id="editProfile" type="button">Edit household</button><button id="settingsCalendars" type="button">Manage calendars</button><button id="settingsTheme" type="button">Colour theme</button><button id="settingsLayout" type="button">Display layout</button><button id="settingsPhotos" type="button">Photos &amp; slideshow</button><button id="settingsRefresh" type="button">Refresh calendar</button><button id="logout" type="button">Disconnect this device</button></div></dialog>
+  <dialog id="settingsDialog" class="settings-dialog"><div class="meal-dialog-top"><h2>Settings</h2><button id="settingsClose" type="button">Done</button></div><div class="settings-actions"><button id="editProfile" type="button">Edit household</button><button id="settingsCalendars" type="button">Manage calendars</button><button id="settingsWeather" type="button">Weather locations</button><button id="settingsTheme" type="button">Colour theme</button><button id="settingsLayout" type="button">Display layout</button><button id="settingsPhotos" type="button">Photos &amp; slideshow</button><button id="settingsRefresh" type="button">Refresh calendar</button><button id="logout" type="button">Disconnect this device</button></div></dialog>
   <dialog id="themeDialog" class="settings-dialog"><div class="meal-dialog-top"><h2>Colour theme</h2><button id="themeClose" type="button">Done</button></div><div id="themeOptions" class="theme-options"></div><p id="themeMessage" role="status"></p></dialog>
   <dialog id="sourceDialog" class="source-dialog">
     <div class="meal-dialog-top"><h2>Manage calendars</h2><button id="sourceClose" type="button">Done</button></div>
@@ -167,13 +176,21 @@
       <div class="photo-row"><img id="preview" class="photo-preview" alt="" hidden><input id="photoInput" type="file" accept="image/*" class="field"></div>
       <p id="photoHint">Images are cropped to a square and resized before upload. The saved photo stays in your private Drive folder.</p>
       <div id="photoError" class="error" role="alert"></div>
-      <div class="actions"><button id="profileTheme" type="button">Colour theme</button><button id="profileLayout" type="button">Display layout</button><button id="saveProfile" type="submit" class="primary">Save profile</button><button id="cancelProfile" type="button">Cancel</button><button id="archiveMember" class="danger" type="button" hidden>Remove person</button></div>
+      <div class="actions"><button id="profileWeather" type="button">Weather locations</button><button id="profileTheme" type="button">Colour theme</button><button id="profileLayout" type="button">Display layout</button><button id="saveProfile" type="submit" class="primary">Save profile</button><button id="cancelProfile" type="button">Cancel</button><button id="archiveMember" class="danger" type="button" hidden>Remove person</button></div>
     </form>
   </dialog>
   <dialog id="noteDialog"><h2 id="noteHeading">Sticky note</h2><form id="noteForm"><label for="noteText">Note</label><textarea id="noteText" class="field" maxlength="500" rows="5" required></textarea><div id="noteError" class="error" role="alert"></div><div class="actions"><button id="noteSave" class="primary" type="submit">Save note</button><button id="noteCancel" type="button">Cancel</button><button id="noteArchive" class="danger" type="button" hidden>Remove note</button></div></form></dialog>
+  <dialog id="weatherPlacesDialog" class="settings-dialog">
+    <div class="meal-dialog-top"><h2>Weather locations</h2><button id="weatherPlacesClose" type="button">Done</button></div>
+    <p>Save up to three towns. Home is shown when the calendar opens; switch locations on the weather card.</p>
+    <div id="weatherPlaceList"></div>
+    <form id="weatherSearchForm"><label for="weatherSearch">Find a town, city or postal code</label><input id="weatherSearch" class="field" type="search" minlength="3" maxlength="80" placeholder="e.g. Pain Court" required><button id="weatherSearchButton" type="submit">Search</button></form>
+    <div id="weatherPlaceMessage" class="sub" role="status"></div><div id="weatherSearchResults" class="weather-place-results"></div>
+    <p class="sub">Choose a community rather than a street address. If a small town isn't listed, try a nearby town. New locations use estimated conditions and forecasts from <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>.</p>
+  </dialog>
   <dialog id="forecastDialog" class="forecast-dialog">
     <div class="forecast-top"><div><h2>Weather forecast</h2><div id="forecastCity" class="sub">Local weather</div></div><button id="forecastClose" type="button">Done</button></div>
-    <div class="forecast-toolbar"><div id="forecastStatus" class="forecast-status" role="status"></div><button id="forecastRefresh" type="button">Refresh</button></div>
+    <select id="forecastWeatherSwitch" class="field" aria-label="Forecast location" hidden></select><div class="forecast-toolbar"><div id="forecastStatus" class="forecast-status" role="status"></div><button id="forecastRefresh" type="button">Refresh</button></div>
     <div id="forecastOverview"><div class="forecast-grid" id="forecastGrid"></div><p class="forecast-source">Forecasts become less certain farther ahead. <span id="forecastAttribution">Forecast data: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. Current conditions on the calendar: Environment Canada.</span></p></div>
     <div id="forecastDetail" hidden><div class="forecast-detail-top"><button id="forecastBack" type="button">‹ All days</button><div class="forecast-nav"><button id="forecastPrev" type="button" aria-label="Previous forecast day">‹ Previous</button><button id="forecastNext" type="button" aria-label="Next forecast day">Next ›</button></div></div>
     <div id="forecastSummary" class="forecast-summary"></div><div id="forecastStats" class="forecast-stats"></div><h3 class="forecast-hour-heading">Hourly forecast</h3><div id="forecastHours"></div>
@@ -211,6 +228,84 @@
   const memberPhotos=new Map();
   let selectedMember='', editingMember=null, editingNote=null, weatherState=null,weatherBusy=false,weatherRequested=false;
   let forecastState=null,forecastBusy=false,forecastSelected='',forecastRequest=0;
+  let activeWeatherId='',weatherRequest=0,weatherEditRequest=0,weatherEditing=false,weatherResults=[],weatherPlacesSnapshot='';
+  const demoWeatherHome={id:'default',name:'Chatham-Kent, ON',lat:42.421,lon:-82.147,zone:'America/Toronto',provider:'eccc'};
+  const demoWeatherPlacesKey='family-calendar-demo-weather-v1';
+  function weatherPlaces(){return data?.weatherLocations?.length?data.weatherLocations:[demoWeatherHome];}
+  function currentWeatherPlace(){return weatherPlaces().find(p=>p.id===activeWeatherId)||weatherPlaces()[0];}
+  function weatherDateKey(d){const bits=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:currentWeatherPlace().zone}).formatToParts(d);return ['year','month','day'].map(t=>bits.find(p=>p.type===t).value).join('-');}
+  function weatherSyncSelects(){
+    const list=weatherPlaces();
+    for(const id of ['weatherSwitch','forecastWeatherSwitch']){
+      const select=$(id);select.hidden=list.length<2;
+      if(select.options.length!==list.length||Array.from(select.options).some((o,i)=>o.value!==list[i].id||o.textContent!==list[i].name)){
+        select.replaceChildren(...list.map(p=>{const o=newEl('option',p.name);o.value=p.id;return o;}));
+      }
+      select.value=currentWeatherPlace().id;
+    }
+    $('weatherCity').hidden=list.length>1;
+  }
+  function resetWeatherReads(next){
+    activeWeatherId=next;weatherRequest++;forecastRequest++;weatherBusy=false;forecastBusy=false;weatherRequested=false;weatherState=null;forecastState=null;forecastSelected='';$('forecastRefresh').disabled=false;
+    if($('forecastDialog').open){$('forecastGrid').replaceChildren();$('forecastCity').textContent=currentWeatherPlace().name;showForecastOverview();forecastStatus('Loading forecast…');}
+  }
+  function syncWeatherPlaces(){
+    const list=weatherPlaces(),previous=weatherPlacesSnapshot?JSON.parse(weatherPlacesSnapshot):[],snapshot=JSON.stringify(list);
+    const selected=list.find(p=>p.id===activeWeatherId),old=previous.find(p=>p.id===activeWeatherId);
+    if(!selected||previous[0]?.id===activeWeatherId&&list[0].id!==activeWeatherId||old&&JSON.stringify(old)!==JSON.stringify(selected))resetWeatherReads(list[0].id);
+    weatherPlacesSnapshot=snapshot;weatherSyncSelects();
+    if($('forecastDialog').open&&!forecastState&&!forecastBusy)loadForecast();
+    if($('weatherPlacesDialog').open&&!weatherEditing)renderWeatherPlaces();
+  }
+  function chooseWeather(id){
+    if(!weatherPlaces().some(p=>p.id===id)||id===activeWeatherId)return;
+    resetWeatherReads(id);weatherSyncSelects();renderWeather();updateWeather();if($('forecastDialog').open)loadForecast();
+  }
+  $('weatherSwitch').onchange=e=>chooseWeather(e.target.value);
+  $('forecastWeatherSwitch').onchange=e=>chooseWeather(e.target.value);
+  function renderWeatherPlaces(){
+    const places=weatherPlaces(),list=$('weatherPlaceList');list.replaceChildren();
+    for(const [index,place] of places.entries()){
+      const row=newEl('div',undefined,'weather-list-row');row.append(newEl('strong',place.name),newEl('span',index===0?'Home location':'Additional location','sub'));
+      const actions=newEl('div',undefined,'actions');
+      if(index!==0){
+        const home=newEl('button','Make home');home.type='button';home.disabled=weatherEditing;home.onclick=()=>changeWeatherPlaces('home',place.id);actions.append(home);
+        const remove=newEl('button','Remove','danger');remove.type='button';remove.disabled=weatherEditing;remove.onclick=()=>changeWeatherPlaces('remove',place.id);actions.append(remove);
+      }
+      row.append(actions);list.append(row);
+    }
+    $('weatherSearchForm').hidden=places.length>=3;
+    $('weatherSearchButton').disabled=weatherEditing;
+    const results=$('weatherSearchResults');results.replaceChildren();
+    if(places.length<3)for(const place of weatherResults){
+      const button=newEl('button',place.name);button.type='button';button.disabled=weatherEditing||places.some(p=>p.id===place.id);button.onclick=()=>changeWeatherPlaces('add',place);results.append(button);
+    }
+  }
+  function openWeatherPlaces(){
+    if(!connected)return;weatherResults=[];$('weatherPlaceMessage').textContent='';$('weatherSearch').value='';renderWeatherPlaces();if(!$('weatherPlacesDialog').open)$('weatherPlacesDialog').showModal();
+  }
+  $('settingsWeather').onclick=openWeatherPlaces;$('profileWeather').onclick=openWeatherPlaces;
+  $('weatherPlacesClose').onclick=()=>$('weatherPlacesDialog').close();
+  $('weatherPlacesDialog').onclose=()=>{lastActivity=Date.now();};
+  $('weatherSearchForm').onsubmit=async e=>{
+    e.preventDefault();if(!connected||weatherEditing)return;const request=++weatherEditRequest,at=generation;
+    weatherEditing=true;weatherResults=[];$('weatherPlaceMessage').textContent='Searching…';renderWeatherPlaces();
+    try{
+      const results=await rpc('searchWeatherLocations',key,$('weatherSearch').value.trim());
+      if(at!==generation||request!==weatherEditRequest)return;
+      weatherResults=Array.isArray(results)?results:[];$('weatherPlaceMessage').textContent=weatherResults.length?'Tap the correct town to save it.':'No matching locations. Try a nearby town or a postal code.';
+    }catch(e){if(at===generation&&request===weatherEditRequest)$('weatherPlaceMessage').textContent=errorMessage(e);}
+    finally{if(at===generation&&request===weatherEditRequest){weatherEditing=false;renderWeatherPlaces();}}
+  };
+  async function changeWeatherPlaces(action,value){
+    if(!connected||weatherEditing)return;if(syncing){$('weatherPlaceMessage').textContent='Calendar is syncing. Try again in a moment.';return;}const at=generation,request=++weatherEditRequest;weatherEditing=true;renderWeatherPlaces();$('weatherPlaceMessage').textContent='Saving…';
+    try{
+      const places=await rpc('changeWeatherLocations',key,action,value);
+      if(at!==generation||request!==weatherEditRequest)return;
+      data.weatherLocations=places;weatherResults=[];syncWeatherPlaces();renderWeather();if(!weatherRequested)updateWeather();$('weatherPlaceMessage').textContent='Saved for all household devices.';
+    }catch(e){if(at===generation&&request===weatherEditRequest)$('weatherPlaceMessage').textContent=errorMessage(e);}
+    finally{if(at===generation&&request===weatherEditRequest){weatherEditing=false;renderWeatherPlaces();}}
+  }
   const mealSlots=[['breakfast','Breakfast'],['lunch','Lunch'],['dinner','Dinner'],['snack','Snack']];
   const mealCache=new Map(),mealPending=new Map(),mealDateVersions=new Map();let mealRequestSeq=0,mealSelected='',mealWeek='',mealEditing=null,mealSaving=false,mealMessageError=false;
   let groceries=[],groceryReady=false,groceryBusy=false,groceryPending=null;
@@ -281,18 +376,18 @@
   }
   function renderWeather(){
     const w=weatherState;
-    $('weatherCity').textContent=w?.city||'Local weather';
+    $('weatherCity').textContent=currentWeatherPlace().name;
     $('weatherTemp').textContent=w&&Number.isFinite(w.temp)?w.temp+'°C':'—';
     $('weatherCondition').textContent=w?.condition||'Loading weather…';
-    $('slideWeather').textContent=w&&Number.isFinite(w.temp)?w.temp+'°C · '+(w.condition||''):'';
-    $('weatherUpdated').textContent=!live?'Sample weather · demo':w?.stale&&w?.observedAt?'Last available '+fmt(new Date(w.observedAt),{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+    $('slideWeather').textContent=w&&Number.isFinite(w.temp)?currentWeatherPlace().name+' · '+w.temp+'°C · '+(w.condition||''):'';
+    $('weatherUpdated').textContent=!live?'Sample weather · demo':w?.stale&&w?.observedAt?'Last available '+fmt(new Date(w.observedAt),{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):w?.source||'';
   }
   async function updateWeather(){
     if(weatherBusy||!connected)return;
-    weatherBusy=true;weatherRequested=true;const at=generation;
-    try{const w=await rpc('getWeather',key);if(at===generation)weatherState=w;}
-    catch(_){if(at===generation)weatherState=weatherState?{...weatherState,stale:true}:{city:'Local weather',temp:null,condition:'Weather unavailable',stale:true};}
-    finally{weatherBusy=false;if(at===generation)renderWeather();}
+    weatherBusy=true;weatherRequested=true;const at=generation,request=++weatherRequest,place=currentWeatherPlace();
+    try{const w=await rpc('getWeather',key,place.id);if(at===generation&&request===weatherRequest)weatherState=w;}
+    catch(_){if(at===generation&&request===weatherRequest)weatherState=weatherState?{...weatherState,stale:true}:{city:place.name,temp:null,condition:'Weather unavailable',stale:true};}
+    finally{if(at===generation&&request===weatherRequest){weatherBusy=false;renderWeather();}}
   }
   // Daily and hourly forecast views. No forecast call is needed for the dashboard.
   function conditionFor(code){
@@ -363,9 +458,9 @@
   }
   function renderForecast(){
     const f=forecastState,days=f?.days||[],box=$('forecastGrid');box.replaceChildren();
-    $('forecastCity').textContent=f?.city||weatherState?.city||'Local weather';
+    $('forecastCity').textContent=f?.city||currentWeatherPlace().name;
     if(!days.length){showForecastOverview();box.append(newEl('p',f?.error||'Forecast not available yet.','empty'));return;}
-    const today=dateKey(new Date());
+    const today=weatherDateKey(new Date());
     for(const day of days){
       const [icon,condition]=conditionFor(day.code),b=newEl('button',undefined,'forecast-day');b.type='button';b.setAttribute('aria-label','Forecast for '+forecastDate(day.date,true));
       const t=newEl('div',undefined,'forecast-temps');t.append(newEl('span',forecastNum(day.high,'°')),newEl('span',' / '+forecastNum(day.low,'°'),'forecast-low'));
@@ -383,24 +478,24 @@
     forecastBusy=true;$('forecastRefresh').disabled=true;const at=generation,request=++forecastRequest;
     forecastStatus('Loading forecast…');
     try{
-      const f=await rpc('getForecast',key);
+      const f=await rpc('getForecast',key,currentWeatherPlace().id);
       if(at!==generation||request!==forecastRequest)return;
       if(!f||!Array.isArray(f.days))throw new Error('Forecast not available.');
       if(!f.days.length&&forecastState?.days?.length){
-        const today=dateKey(new Date()),retained=forecastState.days.filter(d=>d.date>=today);
+        const today=weatherDateKey(new Date()),retained=forecastState.days.filter(d=>d.date>=today);
         forecastState=retained.length?{...forecastState,days:retained,stale:true}:f;
       }else forecastState=f;
       if($('forecastDialog').open){renderForecast();if(!forecastState.days.length)forecastStatus(forecastState.error||'Forecast unavailable. Try again later.','warn');}
     }catch(e){
       if(at!==generation||request!==forecastRequest)return;
-      if(forecastState?.days?.length){const today=dateKey(new Date());forecastState={...forecastState,days:forecastState.days.filter(d=>d.date>=today),stale:true};if($('forecastDialog').open)renderForecast();}
+      if(forecastState?.days?.length){const today=weatherDateKey(new Date());forecastState={...forecastState,days:forecastState.days.filter(d=>d.date>=today),stale:true};if($('forecastDialog').open)renderForecast();}
       else if($('forecastDialog').open)forecastStatus('Forecast unavailable. Try again later.','warn');
     }finally{if(at===generation&&request===forecastRequest){forecastBusy=false;$('forecastRefresh').disabled=false;}}
   }
   function closeForecast(){if($('forecastDialog').open)$('forecastDialog').close();lastActivity=Date.now();}
   $('weatherButton').onclick=()=>{
     if(!data)return;forecastSelected='';$('forecastDialog').showModal();
-    if(forecastState)renderForecast();else{$('forecastCity').textContent=weatherState?.city||'Local weather';$('forecastGrid').replaceChildren();showForecastOverview();forecastStatus('Loading forecast…');}
+    if(forecastState)renderForecast();else{$('forecastCity').textContent=currentWeatherPlace().name;$('forecastGrid').replaceChildren();showForecastOverview();forecastStatus('Loading forecast…');}
     if(!live)$('forecastAttribution').textContent='Sample data only; not an actual weather forecast.';
     loadForecast();
   };
@@ -573,7 +668,7 @@
   function applyLayout(){
     for(const [name,label] of sectionSpecs){
       const state=displayPrefs.sections[name];
-      if(name==='Weather'){$('weatherButton').hidden=state==='hidden';continue;}
+      if(name==='Weather'){$('weatherPanel').hidden=state==='hidden';continue;}
       const section=$('section'+name),body=$('body'+name),toggle=$('toggle'+name);
       section.hidden=state==='hidden';body.hidden=state==='collapsed';section.classList.toggle('section-collapsed',state==='collapsed');
       toggle.textContent=state==='collapsed'?'+':'−';
@@ -755,14 +850,14 @@
   }
   function render(){
     if(!data)return;
-    applyTheme();renderMembers();renderNotes();renderWeather();
+    applyTheme();renderMembers();renderNotes();syncWeatherPlaces();renderWeather();
     renderCalendar();renderMealSummary();applyLayout();
     renderChores();
     $('saved').textContent=(live?'Last synced ':'Demo · saved locally · ')+fmt(new Date(data.now),{hour:'numeric',minute:'2-digit'});
     disableActions();
   }
   async function refresh(forcePhoto=false){
-    if(syncing)return false;
+    if(syncing||weatherEditing)return false;
     syncing=true;disableActions();const at=generation;
     try{
       const result=await rpc('getDashboard',key,forcePhoto||!photoCacheId,forcePhoto?[]:[...memberPhotos.keys()],true);
@@ -902,7 +997,7 @@
     if(await mutate('archiveChore',[editingChore.id]))$('choreDialog').close();else $('choreError').textContent='Removal not confirmed. Refresh before retrying.';
   };
   function openProfile(member=null,isNew=false){
-    if(!connected||busy||syncing||photoBusy)return;editingMember=member?{...member,isNew}:null;$('profileLayout').hidden=!!member;$('profileTheme').hidden=!!member;selectedPhoto=null;$('profileName').value=member?member.name:data.name;$('photoInput').value='';$('photoError').textContent='';
+    if(!connected||busy||syncing||photoBusy)return;editingMember=member?{...member,isNew}:null;$('profileLayout').hidden=!!member;$('profileTheme').hidden=!!member;$('profileWeather').hidden=!!member;selectedPhoto=null;$('profileName').value=member?member.name:data.name;$('photoInput').value='';$('photoError').textContent='';
     const photo=member?memberPhotos.get(member.photoId):photoCache;$('preview').hidden=!photo;if(photo)$('preview').src=photo;else $('preview').removeAttribute('src');
     $('profileHeading').textContent=member?(isNew?'Add family member':'Edit '+member.name):'Family profile';$('archiveMember').hidden=!member||isNew;
     $('profileDialog').showModal();
@@ -947,7 +1042,7 @@
     $('profileDialog').close();selectedPhoto=null;
   };
   function disconnect(message='Enter the access key to reconnect.'){
-    generation++;clearCalendarState();clearMealState();if($('settingsDialog').open)$('settingsDialog').close();closeForecast();forecastRequest++;forecastBusy=false;forecastState=null;forecastSelected='';$('forecastRefresh').disabled=false;stopSlideshow();clearGallery();connected=false;key='';data=null;photoCache=null;photoCacheId='';memberPhotos.clear();selectedMember='';weatherState=null;weatherRequested=false;removeStorage(storageKey);if($('noteDialog').open)$('noteDialog').close();
+    generation++;weatherEditRequest++;weatherEditing=false;weatherResults=[];weatherPlacesSnapshot='';resetWeatherReads('');if($('weatherPlacesDialog').open)$('weatherPlacesDialog').close();clearCalendarState();clearMealState();if($('settingsDialog').open)$('settingsDialog').close();closeForecast();forecastRequest++;forecastBusy=false;forecastState=null;forecastSelected='';$('forecastRefresh').disabled=false;stopSlideshow();clearGallery();connected=false;key='';data=null;photoCache=null;photoCacheId='';memberPhotos.clear();selectedMember='';weatherState=null;weatherRequested=false;removeStorage(storageKey);if($('noteDialog').open)$('noteDialog').close();
     for(const name of ['profileDialog','choreDialog','completeDialog'])if($(name).open)$(name).close();
     $('app').hidden=true;$('gate').hidden=false;$('gateMessage').textContent=message;
     $('key').value='';$('loginError').textContent='';$('login').hidden=!live||!frameReady;
@@ -1391,7 +1486,7 @@
   for(const event of ['pointerdown','touchstart','keydown','wheel'])window.addEventListener(event,()=>{lastActivity=Date.now();if(calendarFilter)filterActivity=lastActivity;},{passive:true});
   setInterval(()=>{
     if(calendarFilter&&Date.now()-filterActivity>=60000)resetCalendarFilter();
-    if(!slidesActive&&slideshowPrefs.auto&&connected&&gallery.length&&!busy&&!galleryBusy&&!document.hidden&&!$('settingsDialog').open&&!$('sourceDialog').open&&!$('themeDialog').open&&!$('layoutDialog').open&&!$('eventDialog').open&&!$('mealPlannerDialog').open&&!$('mealEditDialog').open&&!$('groceryDialog').open&&!$('forecastDialog').open&&!$('galleryDialog').open&&!$('profileDialog').open&&!$('choreDialog').open&&!$('completeDialog').open&&!$('noteDialog').open&&Date.now()-lastActivity>=slideshowPrefs.idle*60000)startSlideshow();
+    if(!slidesActive&&slideshowPrefs.auto&&connected&&gallery.length&&!busy&&!galleryBusy&&!document.hidden&&!$('settingsDialog').open&&!$('sourceDialog').open&&!$('themeDialog').open&&!$('layoutDialog').open&&!$('eventDialog').open&&!$('mealPlannerDialog').open&&!$('mealEditDialog').open&&!$('groceryDialog').open&&!$('forecastDialog').open&&!$('weatherPlacesDialog').open&&!$('galleryDialog').open&&!$('profileDialog').open&&!$('choreDialog').open&&!$('completeDialog').open&&!$('noteDialog').open&&Date.now()-lastActivity>=slideshowPrefs.idle*60000)startSlideshow();
   },5000);
   setInterval(()=>{if(connected&&navigator.onLine&&!galleryBusy)syncGallery();},120000);
 
@@ -1481,7 +1576,19 @@
     try{localStorage.setItem(demoCalendarKey,JSON.stringify(events));}catch(_){throw new Error('Demo storage is full.');}
     return result;
   }
+  function demoWeatherPlaces(){try{return JSON.parse(readStorage(demoWeatherPlacesKey)||'null')||[demoWeatherHome]}catch(_){return [demoWeatherHome]}}
   async function demoApi(name,...args){
+    if(name==='searchWeatherLocations'){
+      const query=String(args[1]||'').toLowerCase();
+      return [['geo-1','Pain Court, Ontario, Canada',42.38,-82.22],['geo-2','London, Ontario, Canada',42.98,-81.25],['geo-3','Toronto, Ontario, Canada',43.65,-79.38]].filter(p=>p[1].toLowerCase().includes(query)).map(([id,name,lat,lon])=>({id,name,lat,lon,zone:'America/Toronto',provider:'model'}));
+    }
+    if(name==='changeWeatherLocations'){
+      let list=demoWeatherPlaces();const action=args[1],value=args[2];
+      if(action==='add'&&!list.some(p=>p.id===value.id)){if(list.length>=3)throw new Error('Maximum three locations.');list.push(value);}
+      if(action==='home'){const p=list.find(p=>p.id===value);if(!p)throw new Error('Location not found.');list=[p,...list.filter(x=>x.id!==value)];}
+      if(action==='remove'){if(list[0].id===value)throw new Error('Choose another home first.');list=list.filter(x=>x.id!==value);}
+      writeStorage(demoWeatherPlacesKey,JSON.stringify(list));return list;
+    }
     if(['getCalendarSources','saveCalendarSource','removeCalendarSource','getSubscribedCalendarRange'].includes(name))return demoSourceApi(name,args);
     if(['getCalendarRange','createCalendarEvent','updateCalendarEvent','deleteCalendarEvent'].includes(name))return demoCalendarApi(name,args);
     if(['getMeals','saveMeal','removeMeal','getGroceries','addGroceries','setGroceryDone','archiveGrocery','clearPurchased'].includes(name)){
@@ -1502,7 +1609,7 @@
         const date=dateKey(dayAt(today,i)),high=3+(i%6),low=high-6,code=[2,3,71,0,61,2,1][i%7],chance=[10,20,70,0,80,15,5][i%7];
         return {date,code,high,low,feelsHigh:high-2,feelsLow:low-3,chance,rain:code===61?2.4:0,snow:code===71?3.2:0,wind:20+i%5,gust:35+i%4,sunrise:'07:51',sunset:'17:02',uv:1.1,hours:Array.from({length:24},(_,h)=>({time:String(h).padStart(2,'0')+':00',code,temp:Math.round(low+(high-low)*Math.max(0,Math.sin((h-5)/15*Math.PI))),feels:low-1,chance,wind:12+h%6,humidity:70+h%10}))};
       });
-      return {city:'Chatham-Kent, ON',days,updatedAt:new Date().toISOString(),stale:false,error:''};
+      return {city:(demoWeatherPlaces().find(p=>p.id===args[1])||demoWeatherPlaces()[0]).name,days,updatedAt:new Date().toISOString(),stale:false,error:''};
     }
     if(['getGallery','uploadSlide','archiveSlide','getSlidePhoto'].includes(name)){
       let photos=[];try{photos=JSON.parse(readStorage(demoGalleryKey)||'[]')||[]}catch(_){}
@@ -1517,10 +1624,10 @@
     if(!local)local=initialDemo();
     if(!local.members)local.members=['Alex','Sam','Riley'].map(name=>({id:id(),name,photoId:'',photo:null}));
     if(!local.notes)local.notes=[{id:id(),text:'Remember the library books'},{id:id(),text:'Pizza night on Friday'}];
-    if(name==='getWeather')return {city:'Chatham-Kent, ON',temp:2,condition:'Cloudy',observedAt:'',stale:false};
+    if(name==='getWeather'){const place=demoWeatherPlaces().find(p=>p.id===args[1])||demoWeatherPlaces()[0];return {city:place.name,temp:place.id==='default'?2:5,condition:'Cloudy',observedAt:'',stale:false};}
     if(name==='getDashboard'){
       local.now=new Date().toISOString();writeStorage(demoKey,JSON.stringify(local));
-      return {...local,theme:local.theme||'sage',chores:local.chores.filter(c=>!c.archived).map(c=>({...c,repeatDays:c.repeatDays||0,due:c.due||'',rotation:c.rotation||[],completedById:c.done?(c.completedById||c.memberId||''):'',completedByName:c.completedByName||'',canUndo:!c.repeatDays||local.chores.some(n=>n.id===c.nextId&&!n.done&&!n.archived)}))};
+      return {...local,weatherLocations:demoWeatherPlaces(),theme:local.theme||'sage',chores:local.chores.filter(c=>!c.archived).map(c=>({...c,repeatDays:c.repeatDays||0,due:c.due||'',rotation:c.rotation||[],completedById:c.done?(c.completedById||c.memberId||''):'',completedByName:c.completedByName||'',canUndo:!c.repeatDays||local.chores.some(n=>n.id===c.nextId&&!n.done&&!n.archived)}))};
     }
     if(name==='addChore'&&!local.chores.some(c=>c.id===args[1]))local.chores.push({id:args[1],title:args[2],done:false,memberId:args[3]||'',...(args[4]||{}),updated:new Date().toISOString()});
     if(name==='updateChore'){const c=local.chores.find(c=>c.id===args[1]&&!c.done&&!c.archived);if(!c)throw new Error('Chore not found.');Object.assign(c,{title:args[2],memberId:args[3],...args[4]});}

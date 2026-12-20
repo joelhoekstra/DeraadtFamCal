@@ -223,7 +223,7 @@ function getDashboard(key, includePhoto, knownPhotoIds, separateCalendar) {
   } catch (_) { calendarError = 'Calendar could not be read. Check its ID and permissions.'; }
   return {
     name, photoId, photo, photoError, chores, members, notes, events, calendarName, calendarError,
-    now: now.toISOString(), timeZone: CONFIG.TIME_ZONE, theme: householdTheme_(p)
+    now: now.toISOString(), timeZone: CONFIG.TIME_ZONE, theme: householdTheme_(p), weatherLocations: weatherLocations_(p)
   };
 }
 
@@ -493,29 +493,119 @@ function archiveNote(key,noteId) {
   });
 }
 
-// Public weather data only; this call is independent of the family dashboard.
-// Results cached for 30 minutes. No family data or house address is sent.
-function getWeather(key) {
+// Saved public community centres, shared by the household. The first is home.
+const WEATHER_LOCATIONS_KEY='WEATHER_LOCATIONS_V1';
+function defaultWeatherLocation_(){
+  return {id:'default',name:CONFIG.WEATHER_CITY,lat:CONFIG.WEATHER_LAT,lon:CONFIG.WEATHER_LON,zone:CONFIG.TIME_ZONE,provider:'eccc'};
+}
+function validWeatherPlace_(v){
+  return v && typeof v.id==='string' && /^(default|geo-[0-9]{1,16})$/.test(v.id) &&
+    typeof v.name==='string' && v.name.trim().length>0 && v.name.length<=120 && !/[\x00-\x1f\x7f]/.test(v.name) &&
+    typeof v.lat==='number' && Number.isFinite(v.lat) && Math.abs(v.lat)<=90 &&
+    typeof v.lon==='number' && Number.isFinite(v.lon) && Math.abs(v.lon)<=180 &&
+    typeof v.zone==='string' && /^[A-Za-z0-9_+/-]{1,80}$/.test(v.zone) &&
+    (v.provider==='model'||(v.id==='default'&&v.provider==='eccc'));
+}
+function weatherLocations_(p){
+  try{
+    const list=JSON.parse(p.getProperty(WEATHER_LOCATIONS_KEY)||'null');
+    if(Array.isArray(list)&&list.length>=1&&list.length<=3&&list.every(validWeatherPlace_)&&new Set(list.map(v=>v.id)).size===list.length)return list;
+  }catch(_){}
+  return [defaultWeatherLocation_()];
+}
+function weatherLocation_(p,id){
+  const list=weatherLocations_(p);
+  if(id===undefined||id===null||id==='')return list[0];
+  const place=list.find(v=>v.id===id);
+  if(!place)throw new Error('Weather location no longer saved. Refresh the dashboard.');
+  return place;
+}
+function searchWeatherLocations(key,query){
+  authorized_(key);
+  const name=text_(query,80);
+  if(name.length<3)throw new Error('Enter at least three characters of a town, city or postal code.');
+  const url='https://geocoding-api.open-meteo.com/v1/search?count=10&language=en&format=json&name='+encodeURIComponent(name);
+  const response=UrlFetchApp.fetch(url,{muteHttpExceptions:true});
+  if(response.getResponseCode()!==200)throw new Error('Location search unavailable. Try again.');
+  const raw=JSON.parse(response.getContentText());
+  const results=Array.isArray(raw.results)?raw.results:[];
+  return results.slice(0,10).map(r=>{
+    const parts=[r.name,r.admin1,r.country].filter((v,i,a)=>typeof v==='string'&&v&&a.indexOf(v)===i);
+    return {id:'geo-'+String(r.id),name:parts.join(', ').slice(0,120),lat:r.latitude,lon:r.longitude,zone:r.timezone,provider:'model'};
+  }).filter(validWeatherPlace_);
+}
+function changeWeatherLocations(key,action,value){
   const p=authorized_(key);
-  const lat=CONFIG.WEATHER_LAT, lon=CONFIG.WEATHER_LON;
-  const cacheName='WEATHER_'+lat+'_'+lon;
-  const cache=CacheService.getScriptCache(), cached=cache.get(cacheName);
-  if(cached) return JSON.parse(cached);
-  const base={city:CONFIG.WEATHER_CITY,temp:null,condition:'Weather unavailable',observedAt:'',stale:true};
+  return locked_(()=>{
+    let list=weatherLocations_(p);
+    if(action==='add'){
+      if(!validWeatherPlace_(value)||!value.id.startsWith('geo-')||value.provider!=='model')throw new Error('Choose a location from the search results.');
+      // Store only expected fields. Time zone must be usable by Apps Script.
+      Utilities.formatDate(new Date(),value.zone,'yyyy-MM-dd');
+      if(!list.some(v=>v.id===value.id)){
+        if(list.length>=3)throw new Error('Save up to three locations. Remove one first.');
+        list.push({id:value.id,name:value.name.trim(),lat:value.lat,lon:value.lon,zone:value.zone,provider:'model'});
+      }
+    }else if(action==='home'){
+      const found=list.find(v=>v.id===value);
+      if(!found)throw new Error('Location not found.');
+      list=[found,...list.filter(v=>v.id!==value)];
+    }else if(action==='remove'){
+      if(list.length===1)throw new Error('Keep at least one weather location.');
+      if(list[0].id===value)throw new Error('Choose another home location before removing this one.');
+      list=list.filter(v=>v.id!==value);
+    }else throw new Error('Invalid weather setting.');
+    p.setProperty(WEATHER_LOCATIONS_KEY,JSON.stringify(list));
+    return list;
+  });
+}
+function weatherCodeText_(code){
+  if(code===0)return 'Clear'; if(code===1)return 'Mainly clear'; if(code===2)return 'Partly cloudy'; if(code===3)return 'Overcast';
+  if([45,48].includes(code))return 'Fog'; if([51,53,55].includes(code))return 'Drizzle'; if([56,57].includes(code))return 'Freezing drizzle';
+  if([61,63,65].includes(code))return 'Rain'; if([66,67].includes(code))return 'Freezing rain'; if([71,73,75,77].includes(code))return 'Snow';
+  if([80,81,82].includes(code))return 'Rain showers'; if([85,86].includes(code))return 'Snow showers'; if([95,96,99].includes(code))return 'Thunderstorms';
+  return 'Current conditions';
+}
+// New locations use Open-Meteo modelled current conditions at their community
+// coordinates. The original configured station weather is retained.
+function getWeather(key,locationId) {
+  const p=authorized_(key),place=weatherLocation_(p,locationId);
+  const lat=place.lat, lon=place.lon;
+  const cacheName='WEATHER3_'+lat+'_'+lon+'_'+place.provider;
+  const cache=CacheService.getScriptCache();let previous=null;
+  try{previous=JSON.parse(cache.get(cacheName)||'null');}catch(_){}
+  if(!previous&&place.provider==='eccc')try{
+    const saved=JSON.parse(p.getProperty('LAST_WEATHER')||'null');
+    if(saved&&saved.lat===lat&&saved.lon===lon&&saved.weather)previous=Object.assign({},saved.weather,{source:'Environment Canada · '+saved.weather.city});
+  }catch(_){}
+  const label=w=>Object.assign({},w,{city:place.name,locationId:place.id});
+  if(previous&&Date.now()-Date.parse(previous.fetchedAt)<1800000)return label(previous);
+  const base=label({temp:null,condition:'Weather unavailable',observedAt:'',stale:true,source:''});
+  if(cache.get(cacheName+'_retry'))return previous?label(Object.assign({},previous,{stale:true})):base;
   try {
-    const bbox=[lon-.35,lat-.35,lon+.35,lat+.35].join(',');
-    const url='https://api.weather.gc.ca/collections/citypageweather-realtime/items?f=json&limit=50&bbox='+encodeURIComponent(bbox);
-    const res=UrlFetchApp.fetch(url,{muteHttpExceptions:true});
-    if(res.getResponseCode()!==200) throw new Error('Weather service unavailable');
-    const weather=parseWeather_(JSON.parse(res.getContentText()),lat,lon,CONFIG.WEATHER_CITY);
-    cache.put(cacheName,JSON.stringify(weather),1800);
-    p.setProperty('LAST_WEATHER',JSON.stringify({lat,lon,weather}));
-    return weather;
+    let weather;
+    if(place.provider==='eccc'){
+      const bbox=[lon-.35,lat-.35,lon+.35,lat+.35].join(',');
+      const url='https://api.weather.gc.ca/collections/citypageweather-realtime/items?f=json&limit=50&bbox='+encodeURIComponent(bbox);
+      const res=UrlFetchApp.fetch(url,{muteHttpExceptions:true});
+      if(res.getResponseCode()!==200)throw new Error('Weather service unavailable');
+      weather=parseWeather_(JSON.parse(res.getContentText()),lat,lon,place.name);
+      weather.source='Environment Canada · '+weather.city;
+    }else{
+      const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,weather_code&temperature_unit=celsius&timezone=GMT&timeformat=unixtime';
+      const res=UrlFetchApp.fetch(url,{muteHttpExceptions:true});
+      if(res.getResponseCode()!==200)throw new Error('Weather service unavailable');
+      const current=JSON.parse(res.getContentText()).current;
+      if(!current||!Number.isFinite(current.temperature_2m)||!Number.isFinite(current.time))throw new Error('No current conditions');
+      weather={temp:Math.round(current.temperature_2m),condition:weatherCodeText_(current.weather_code),observedAt:new Date(current.time*1000).toISOString(),stale:false,source:'Open-Meteo · estimated'};
+    }
+    weather.fetchedAt=new Date().toISOString();
+    try{cache.put(cacheName,JSON.stringify(weather),21600);}catch(_){}
+    if(place.provider==='eccc')try{p.setProperty('LAST_WEATHER',JSON.stringify({lat,lon,weather}));}catch(_){}
+    return label(weather);
   } catch (_) {
-    let previous=null; try { previous=JSON.parse(p.getProperty('LAST_WEATHER')||'null'); } catch (_) {}
-    const fallback=previous && previous.lat===lat && previous.lon===lon ? Object.assign({},previous.weather,{stale:true}) : base;
-    cache.put(cacheName,JSON.stringify(fallback),300);
-    return fallback;
+    try{cache.put(cacheName+'_retry','1',300);}catch(_){}
+    return previous?label(Object.assign({},previous,{stale:true})):base;
   }
 }
 function parseWeather_(json,lat,lon,city) {
@@ -598,23 +688,24 @@ function archiveSlide(key, photoId) {
 
 // Forecast is separate from both current weather and the family dashboard.
 // Only the configured public city centre is sent to Open-Meteo.
-function getForecast(key) {
-  authorized_(key);
-  const lat=CONFIG.WEATHER_LAT, lon=CONFIG.WEATHER_LON, zone=CONFIG.TIME_ZONE;
+function getForecast(key,locationId) {
+  const place=weatherLocation_(authorized_(key),locationId);
+  const lat=place.lat, lon=place.lon, zone=place.zone;
   const cache=CacheService.getScriptCache();
-  const cacheKey='FORECAST2_'+lat+'_'+lon+'_'+zone;
+  const cacheKey='FORECAST3_'+lat+'_'+lon+'_'+zone;
+  const label=f=>Object.assign({},f,{city:place.name,locationId:place.id,zone});
   const retryKey=cacheKey+'_retry';
   let previous=null;
   try { previous=JSON.parse(cache.get(cacheKey)||'null'); } catch (_) {}
   const today=Utilities.formatDate(new Date(),zone,'yyyy-MM-dd');
   if(previous && previous.days && previous.days[0] && previous.days[0].date===today &&
-     Date.now()-Date.parse(previous.updatedAt)<1800000) return previous;
+     Date.now()-Date.parse(previous.updatedAt)<1800000) return label(previous);
   function fallback(){
     if(previous && Array.isArray(previous.days)){
       const days=previous.days.filter(d=>d.date>=today);
-      if(days.length) return Object.assign({},previous,{days,stale:true});
+      if(days.length) return label(Object.assign({},previous,{days,stale:true}));
     }
-    return {city:CONFIG.WEATHER_CITY,days:[],updatedAt:'',stale:true,error:'Forecast unavailable. Please try again later.'};
+    return label({days:[],updatedAt:'',stale:true,error:'Forecast unavailable. Please try again later.'});
   }
   if(cache.get(retryKey)) return fallback();
   try {
@@ -624,12 +715,12 @@ function getForecast(key) {
     const url='https://api.open-meteo.com/v1/forecast?'+Object.keys(params).map(k=>encodeURIComponent(k)+'='+encodeURIComponent(params[k])).join('&');
     const response=UrlFetchApp.fetch(url,{muteHttpExceptions:true});
     if(response.getResponseCode()!==200) throw new Error('Forecast service unavailable.');
-    const result=parseForecast_(JSON.parse(response.getContentText()),CONFIG.WEATHER_CITY);
+    const result=parseForecast_(JSON.parse(response.getContentText()),place.name);
     if(result.days[0].date!==today) throw new Error('Forecast dates do not match the local day.');
     // Apps Script cache entries have a maximum size; keep the normalized
     // payload small and never let a cache write failure hide valid forecasts.
     try { cache.put(cacheKey,JSON.stringify(result),21600); } catch (_) {}
-    return result;
+    return label(result);
   } catch (_) {
     try { cache.put(retryKey,'1',300); } catch (_) {}
     return fallback();
