@@ -1373,3 +1373,10 @@ function icalRange_(body,from,to){
   }
   return {events:events.sort((a,b)=>a.start.localeCompare(b.start)),issues};
 }
+
+// TEMPORARY INSTALLATION HELPER — run once in the Apps Script editor.
+// Copy the access key from the execution log, then DELETE this function
+// before deploying the web app. Keep setupFamilyCalendar_ above unchanged.
+function adminSetup() {
+  setupFamilyCalendar_();
+}
